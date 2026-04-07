@@ -73,4 +73,24 @@ public class QuotaController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    // GET /api/relatorio/mensal/{periodo} → gerar relatório mensal em PDF
+    @GetMapping("/relatorio/mensal/{periodo}")
+    public ResponseEntity<?> gerarRelatorioMensal(@PathVariable String periodo) {
+        try {
+            byte[] pdf = quotaService.gerarRelatorioMensal(periodo);
+            return ResponseEntity.ok()
+                .header("Content-Type", "application/pdf")
+                .header("Content-Disposition", "attachment; filename=Relatorio_" + periodo + ".pdf")
+                .body(pdf);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // GET /api/quotas → lista todas as quotas
+    @GetMapping
+    public ResponseEntity<List<Quota>> listarTodas() {
+        return ResponseEntity.ok(quotaService.listarTodas());
+    }
 }
