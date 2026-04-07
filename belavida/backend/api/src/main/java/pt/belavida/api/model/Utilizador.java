@@ -1,0 +1,38 @@
+package pt.belavida.api.model;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "utilizadores")
+public class Utilizador {
+
+    @Id
+    private String id;
+
+    @Column(nullable = false)
+    private String nome;
+
+    @Column(nullable = false, unique = true)
+    private String email;
+
+    @Column(nullable = false)
+    private String perfil;
+
+    @Column(nullable = false)
+    private Boolean ativo = true;
+
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
+
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+
+    public String getPerfil() { return perfil; }
+    public void setPerfil(String perfil) { this.perfil = perfil; }
+
+    public Boolean getAtivo() { return ativo; }
+    public void setAtivo(Boolean ativo) { this.ativo = ativo; }
+}

@@ -1,0 +1,91 @@
+package pt.belavida.api.service;
+
+import org.springframework.stereotype.Service;
+import pt.belavida.api.model.Atleta;
+import pt.belavida.api.model.Convocatoria;
+import pt.belavida.api.model.Evento;
+import pt.belavida.api.repository.AtletaRepository;
+import pt.belavida.api.repository.ConvocatoriaRepository;
+import pt.belavida.api.repository.EventoRepository;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.UUID;
+
+@Service
+public class ConvocatoriaService {
+
+    private final ConvocatoriaRepository convocatoriaRepository;
+    private final EventoRepository eventoRepository;
+    private final AtletaRepository atletaRepository;
+    private final EmailService emailService;
+
+    public ConvocatoriaService(ConvocatoriaRepository convocatoriaRepository,
+                                EventoRepository eventoRepository,
+                                AtletaRepository atletaRepository,
+                                EmailService emailService) {
+        this.convocatoriaRepository = convocatoriaRepository;
+        this.eventoRepository = eventoRepository;
+        this.atletaRepository = atletaRepository;
+        this.emailService = emailService;
+    }
+
+    public List<Convocatoria> listarPorEvento(UUID eventoId) {
+        Evento evento = eventoRepository.findById(eventoId)
+            .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
+        return convocatoriaRepository.findByEvento(evento);
+    }
+
+    public List<Convocatoria> listarPorAtleta(UUID atletaId) {
+        Atleta atleta = atletaRepository.findById(atletaId)
+            .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
+        return convocatoriaRepository.findByAtleta(atleta);
+    }
+
+    public void registarEmLote(UUID eventoId, List<UUID> atletaIds) {
+        Evento evento = eventoRepository.findById(eventoId)
+            .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
+
+        if (!evento.getTipo().equals("jogo")) {
+            throw new IllegalArgumentException("Só é possível criar convocatórias para jogos oficiais.");
+        }
+
+        if (atletaIds.size() > 14) {
+            throw new IllegalArgumentException("Não é possível convocar mais de 14 atletas.");
+        }
+
+        List<Convocatoria> existentes = convocatoriaRepository.findByEvento(evento);
+        convocatoriaRepository.deleteAll(existentes);
+
+        for (UUID atletaId : atletaIds) {
+            Atleta atleta = atletaRepository.findById(atletaId)
+                .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
+
+            Convocatoria convocatoria = new Convocatoria();
+            convocatoria.setEvento(evento);
+            convocatoria.setAtleta(atleta);
+            convocatoria.setNotificado(false);
+            convocatoria.setCriadoEm(LocalDate.now());
+            convocatoriaRepository.save(convocatoria);
+        }
+    }
+
+    public void marcarNotificado(UUID eventoId) {
+        Evento evento = eventoRepository.findById(eventoId)
+            .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
+
+        List<Convocatoria> convocados = convocatoriaRepository.findByEvento(evento);
+
+        for (Convocatoria c : convocados) {
+            // Enviar email real a cada convocado
+            emailService.enviarConvocatoria(
+                c.getAtleta().getEmail(),
+                c.getAtleta().getNome(),
+                evento.getData().toString(),
+                evento.getHora().toString(),
+                evento.getLocal()
+            );
+            c.setNotificado(true);
+            convocatoriaRepository.save(c);
+        }
+    }
+}
