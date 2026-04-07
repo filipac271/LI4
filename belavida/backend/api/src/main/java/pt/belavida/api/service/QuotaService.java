@@ -106,43 +106,50 @@ public class QuotaService {
         return quotaRepository.save(quota);
     }
 
-    public byte[] gerarRelatorioMensal(String periodo) {
-    // Dados financeiros
-    List<Quota> todasQuotas = quotaRepository.findAll();
-    List<Map<String, Object>> dadosFinanceiros = todasQuotas.stream()
-        .filter(q -> q.getPeriodo().equals(periodo))
-        .map(q -> {
-            Map<String, Object> map = new java.util.HashMap<>();
-            map.put("nome", q.getAtleta().getNome());
-            map.put("periodo", q.getPeriodo());
-            map.put("estado", q.getEstado());
-            return map;
-        })
-        .collect(java.util.stream.Collectors.toList());
-
-    // Dados de performance
-    List<Atleta> atletas = atletaRepository.findByAtivo(true);
-    List<Map<String, Object>> dadosPerformance = atletas.stream()
-        .map(a -> {
-            List<Presenca> presencas = presencaRepository.findByAtleta(a);
-            long total = presencas.size();
-            long presentes = presencas.stream()
-                .filter(p -> p.getEstado().equals("presente")).count();
-            int assiduidade = total == 0 ? 0 : (int) Math.round((double) presentes / total * 100);
-
-            List<Convocatoria> convocatorias = convocatoriaRepository.findByAtleta(a);
-
-            Map<String, Object> map = new java.util.HashMap<>();
-            map.put("nome", a.getNome());
-            map.put("assiduidade", assiduidade);
-            map.put("convocacoes", convocatorias.size());
-            return map;
-        })
-        .collect(java.util.stream.Collectors.toList());
-
-    return pdfService.gerarRelatorioMensal(periodo, dadosFinanceiros, dadosPerformance);
-}
     public List<Quota> listarTodas() {
         return quotaRepository.findAll();
+    }
+
+    public byte[] gerarRelatorioPerformance() {
+        List<Atleta> atletas = atletaRepository.findByAtivo(true);
+        
+        
+        
+        
+        
+        List<Map<String, Object>> dadosPerformance = atletas.stream()
+            .map(a -> {
+                List<Presenca> presencas = presencaRepository.findByAtleta(a);
+                long total = presencas.size();
+                long presentes = presencas.stream()
+                    .filter(p -> p.getEstado().equals("presente")).count();
+                int assiduidade = total == 0 ? 0 : (int) Math.round((double) presentes / total * 100);
+                List<Convocatoria> convocatorias = convocatoriaRepository.findByAtleta(a);
+                Map<String, Object> map = new java.util.HashMap<>();
+                map.put("nome", a.getNome());
+                map.put("assiduidade", assiduidade);
+                map.put("convocacoes", convocatorias.size());
+                return map;
+            })
+            .collect(java.util.stream.Collectors.toList());
+    
+        return pdfService.gerarRelatorioPerformance(dadosPerformance);
+    }
+
+    public byte[] gerarRelatorioMensal(String periodo) {
+        List<Quota> todasQuotas = quotaRepository.findAll();
+        List<Map<String, Object>> dadosFinanceiros = todasQuotas.stream()
+            .filter(q -> q.getPeriodo().equals(periodo))
+            .map(q -> {
+                Map<String, Object> map = new java.util.HashMap<>();
+                map.put("nome", q.getAtleta().getNome());
+                map.put("periodo", q.getPeriodo());
+                map.put("estado", q.getEstado());
+                map.put("valor", q.getValor());
+                return map;
+            })
+            .collect(java.util.stream.Collectors.toList());
+    
+        return pdfService.gerarRelatorioFinanceiro(periodo, dadosFinanceiros);
     }
 }

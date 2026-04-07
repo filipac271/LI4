@@ -141,12 +141,31 @@ export const Dashboard = () => {
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `Relatorio_${periodo}.pdf`);
+      link.setAttribute('download', `Relatorio_Financeiro_${periodo}.pdf`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
     } catch (err) {
-      alert('Erro ao gerar relatório PDF.');
+      alert('Erro ao gerar relatório financeiro PDF.');
+    }
+  };
+
+  const handleExportPerformancePDF = async () => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/quotas/relatorio/performance`
+      );
+      if (!response.ok) throw new Error('Erro ao gerar relatório.');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', 'Relatorio_Performance.pdf');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err) {
+      alert('Erro ao gerar relatório de performance PDF.');
     }
   };
 
@@ -260,12 +279,20 @@ export const Dashboard = () => {
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden lg:col-span-2 flex flex-col">
           <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
             <h2 className="font-semibold text-slate-900">Performance e Assiduidade</h2>
-            <button
-              onClick={handleExportPerformanceCSV}
-              className="text-sm flex items-center text-slate-600 hover:text-emerald-600 transition-colors"
-            >
-              <Download className="h-4 w-4 mr-1" /> Exportar CSV
-            </button>
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={handleExportPerformanceCSV}
+                className="text-sm flex items-center text-slate-600 hover:text-emerald-600 transition-colors"
+              >
+                <Download className="h-4 w-4 mr-1" /> CSV
+              </button>
+              <button
+                onClick={handleExportPerformancePDF}
+                className="text-sm flex items-center text-slate-600 hover:text-emerald-600 transition-colors"
+              >
+                <Download className="h-4 w-4 mr-1" /> PDF
+              </button>
+            </div>
           </div>
           <div className="flex-1 overflow-auto max-h-[400px]">
             <table className="w-full text-left text-sm whitespace-nowrap">

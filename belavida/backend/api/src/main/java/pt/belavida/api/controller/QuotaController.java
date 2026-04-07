@@ -93,4 +93,18 @@ public class QuotaController {
     public ResponseEntity<List<Quota>> listarTodas() {
         return ResponseEntity.ok(quotaService.listarTodas());
     }
+
+    // GET /api/relatorio/performance → gerar relatório de performance em PDF
+    @GetMapping("/relatorio/performance")
+    public ResponseEntity<?> gerarRelatorioPerformance() {
+        try {
+            byte[] pdf = quotaService.gerarRelatorioPerformance();
+            return ResponseEntity.ok()
+                .header("Content-Type", "application/pdf")
+                .header("Content-Disposition", "attachment; filename=Relatorio_Performance.pdf")
+                .body(pdf);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
 }
