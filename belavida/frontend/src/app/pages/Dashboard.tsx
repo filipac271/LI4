@@ -57,7 +57,7 @@ export const Dashboard = () => {
   useEffect(() => {
     const carregar = async () => {
       try {
-        const data = await api.get('/api/quotas/pendentes');
+        const data = await api.get('/api/quotas');
         setQuotas(data);
       } catch (err) {
         console.error('Erro ao carregar quotas:', err);
@@ -131,6 +131,25 @@ export const Dashboard = () => {
     document.body.removeChild(link);
   };
 
+  const handleExportRelatorioMensalPDF = async () => {
+    try {
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/quotas/relatorio/mensal/${periodo}`
+      );
+      if (!response.ok) throw new Error('Erro ao gerar relatório.');
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Relatorio_${periodo}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (err) {
+      alert('Erro ao gerar relatório PDF.');
+    }
+  };
+
   return (
     <div className="space-y-6 max-w-6xl mx-auto pb-8">
       <div className="flex items-center justify-between">
@@ -161,7 +180,15 @@ export const Dashboard = () => {
         {/* Relatório Financeiro */}
         <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden lg:col-span-1 flex flex-col">
           <div className="px-6 py-4 border-b border-slate-100 flex flex-col space-y-3">
-            <h2 className="font-semibold text-slate-900">Relatório Financeiro</h2>
+            <div className="flex justify-between items-center">
+              <h2 className="font-semibold text-slate-900">Relatório Financeiro</h2>
+              <button
+                onClick={handleExportRelatorioMensalPDF}
+                className="text-sm flex items-center text-slate-600 hover:text-emerald-600 transition-colors"
+              >
+                <Download className="h-4 w-4 mr-1" /> PDF
+              </button>
+            </div>
             <div className="flex space-x-2">
               <select
                 className="h-8 rounded-md border border-slate-300 text-xs px-2 w-full focus:outline-none focus:ring-1 focus:ring-emerald-500"

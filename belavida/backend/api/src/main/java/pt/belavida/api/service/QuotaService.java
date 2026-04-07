@@ -2,11 +2,16 @@ package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
 import pt.belavida.api.model.Atleta;
+import pt.belavida.api.model.Convocatoria;
+import pt.belavida.api.model.Presenca;
 import pt.belavida.api.model.Quota;
 import pt.belavida.api.repository.AtletaRepository;
+import pt.belavida.api.repository.ConvocatoriaRepository;
+import pt.belavida.api.repository.PresencaRepository;
 import pt.belavida.api.repository.QuotaRepository;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -15,13 +20,22 @@ public class QuotaService {
     private final QuotaRepository quotaRepository;
     private final AtletaRepository atletaRepository;
     private final EmailService emailService;
+    private final PdfService pdfService;
+    private final PresencaRepository presencaRepository;
+    private final ConvocatoriaRepository convocatoriaRepository;
 
-    public QuotaService(QuotaRepository quotaRepository, 
+    public QuotaService(QuotaRepository quotaRepository,
                         AtletaRepository atletaRepository,
-                        EmailService emailService) {
+                        EmailService emailService,
+                        PdfService pdfService,
+                        PresencaRepository presencaRepository,
+                        ConvocatoriaRepository convocatoriaRepository) {
         this.quotaRepository = quotaRepository;
         this.atletaRepository = atletaRepository;
         this.emailService = emailService;
+        this.pdfService = pdfService;
+        this.presencaRepository = presencaRepository;
+        this.convocatoriaRepository = convocatoriaRepository;
     }
 
     public List<Quota> listarPendentes() {
@@ -55,14 +69,26 @@ public class QuotaService {
     public Quota marcarPaga(UUID id) {
         Quota quota = quotaRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Quota não encontrada."));
-
+    
         if (quota.getEstado().equals("paga")) {
             throw new IllegalArgumentException("Esta quota já se encontra paga.");
         }
-
+    
         quota.setEstado("paga");
         quota.setDataPagamento(LocalDate.now());
-        return quotaRepository.save(quota);
+        Quota quotaAtualizada = quotaRepository.save(quota);
+    
+        // Enviar recibo por email com PDF em anexo
+        emailService.enviarRecibo(
+            quota.getAtleta().getEmail(),
+            quota.getAtleta().getNome(),
+            quota.getAtleta().getNif(),
+            quota.getPeriodo(),
+            quota.getValor(),
+            LocalDate.now().toString()
+        );
+    
+        return quotaAtualizada;
     }
 
     public Quota registarNotificacao(UUID id) {
@@ -78,5 +104,45 @@ public class QuotaService {
 
         quota.setNotificadoEm(LocalDate.now());
         return quotaRepository.save(quota);
+    }
+
+    public byte[] gerarRelatorioMensal(String periodo) {
+    // Dados financeiros
+    List<Quota> todasQuotas = quotaRepository.findAll();
+    List<Map<String, Object>> dadosFinanceiros = todasQuotas.stream()
+        .filter(q -> q.getPeriodo().equals(periodo))
+        .map(q -> {
+            Map<String, Object> map = new java.util.HashMap<>();
+            map.put("nome", q.getAtleta().getNome());
+            map.put("periodo", q.getPeriodo());
+            map.put("estado", q.getEstado());
+            return map;
+        })
+        .collect(java.util.stream.Collectors.toList());
+
+    // Dados de performance
+    List<Atleta> atletas = atletaRepository.findByAtivo(true);
+    List<Map<String, Object>> dadosPerformance = atletas.stream()
+        .map(a -> {
+            List<Presenca> presencas = presencaRepository.findByAtleta(a);
+            long total = presencas.size();
+            long presentes = presencas.stream()
+                .filter(p -> p.getEstado().equals("presente")).count();
+            int assiduidade = total == 0 ? 0 : (int) Math.round((double) presentes / total * 100);
+
+            List<Convocatoria> convocatorias = convocatoriaRepository.findByAtleta(a);
+
+            Map<String, Object> map = new java.util.HashMap<>();
+            map.put("nome", a.getNome());
+            map.put("assiduidade", assiduidade);
+            map.put("convocacoes", convocatorias.size());
+            return map;
+        })
+        .collect(java.util.stream.Collectors.toList());
+
+    return pdfService.gerarRelatorioMensal(periodo, dadosFinanceiros, dadosPerformance);
+}
+    public List<Quota> listarTodas() {
+        return quotaRepository.findAll();
     }
 }
