@@ -7,6 +7,8 @@ import pt.belavida.api.model.Evento;
 import pt.belavida.api.service.EventoService;
 import java.util.List;
 import java.util.UUID;
+import java.util.Map;
+
 
 @RestController
 @RequestMapping("/api/eventos")
@@ -69,6 +71,22 @@ public class EventoController {
         try {
             eventoService.cancelar(id);
             return ResponseEntity.ok("Evento cancelado com sucesso.");
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    // PUT /api/eventos/{id}/resultado → registar resultado do jogo
+    @PutMapping("/{id}/resultado")
+    public ResponseEntity<?> registarResultado(@PathVariable UUID id, 
+                                                @RequestBody Map<String, String> body) {
+        try {
+            Evento evento = eventoService.buscarPorId(id);
+            if (!evento.getTipo().equals("jogo")) {
+                return ResponseEntity.badRequest().body("Só é possível registar resultados em jogos.");
+            }
+            evento.setResultado(body.get("resultado"));
+            return ResponseEntity.ok(eventoService.atualizar(id, evento));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
