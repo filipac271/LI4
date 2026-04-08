@@ -14,7 +14,12 @@ export const api = {
       body: JSON.stringify(body),
     });
     if (!response.ok) throw new Error(await response.text());
-    return response.json();
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
   },
 
   put: async (path: string, body: unknown) => {
@@ -24,7 +29,12 @@ export const api = {
       body: JSON.stringify(body),
     });
     if (!response.ok) throw new Error(await response.text());
-    return response.json();
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
   },
 
   delete: async (path: string) => {
@@ -32,6 +42,11 @@ export const api = {
       method: 'DELETE',
     });
     if (!response.ok) throw new Error(await response.text());
-    return response.json();
+    const text = await response.text();
+    try {
+      return JSON.parse(text);
+    } catch {
+      return text;
+    }
   },
 };
