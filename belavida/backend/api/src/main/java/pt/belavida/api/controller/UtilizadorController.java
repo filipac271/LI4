@@ -5,6 +5,7 @@ import org.springframework.web.bind.annotation.*;
 import pt.belavida.api.model.Utilizador;
 import pt.belavida.api.repository.UtilizadorRepository;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/utilizadores")
@@ -25,7 +26,7 @@ public class UtilizadorController {
 
     // PUT /api/utilizadores/{id}/desativar → desativar utilizador
     @PutMapping("/{id}/desativar")
-    public ResponseEntity<?> desativar(@PathVariable String id) {
+    public ResponseEntity<?> desativar(@PathVariable UUID id) {
         return utilizadorRepository.findById(id).map(u -> {
             u.setAtivo(false);
             utilizadorRepository.save(u);
