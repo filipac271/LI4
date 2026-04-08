@@ -38,23 +38,27 @@ export const Dashboard = () => {
   useEffect(() => {
     const carregar = async () => {
       try {
-        const [atletas, quotasPendentes, proximos] = await Promise.all([
+        const isTreinador = user?.perfil === 'treinador';
+        const requests: Promise<any>[] = [
           api.get('/api/atletas'),
-          api.get('/api/quotas/pendentes'),
           api.get('/api/eventos/proximos'),
-        ]);
+        ];
+        if (!isTreinador) requests.push(api.get('/api/quotas/pendentes'));
+
+        const [atletas, proximos, quotasPendentes] = await Promise.all(requests);
         setActiveAthletes(atletas.length);
-        setPendingFees(quotasPendentes.length);
         setUpcomingEvents(proximos.length);
+        if (!isTreinador) setPendingFees(quotasPendentes.length);
       } catch (err) {
         console.error('Erro ao carregar KPIs:', err);
       }
     };
     carregar();
-  }, []);
+  }, [user]);
 
-  // Carregar quotas para o relatório financeiro
+  // Carregar quotas para o relatório financeiro (só diretor e staff)
   useEffect(() => {
+    if (user?.perfil === 'treinador') return;
     const carregar = async () => {
       try {
         const data = await api.get('/api/quotas');
@@ -64,7 +68,7 @@ export const Dashboard = () => {
       }
     };
     carregar();
-  }, []);
+  }, [user]);
 
   // Carregar performance dos atletas
   useEffect(() => {
@@ -112,7 +116,7 @@ export const Dashboard = () => {
 
   const cards = [
     { title: 'Atletas Ativos', value: activeAthletes, icon: UserSquare2, color: 'text-blue-600', bg: 'bg-blue-100', link: '/dashboard/athletes' },
-    { title: 'Mensalidades Pendentes', value: pendingFees, icon: Receipt, color: 'text-red-600', bg: 'bg-red-100', link: '/dashboard/billing' },
+    ...(user?.perfil !== 'treinador' ? [{ title: 'Mensalidades Pendentes', value: pendingFees, icon: Receipt, color: 'text-red-600', bg: 'bg-red-100', link: '/dashboard/billing' }] : []),
     { title: 'Próximos Eventos', value: upcomingEvents, icon: Calendar, color: 'text-emerald-600', bg: 'bg-emerald-100', link: '/dashboard/schedule' },
   ];
 
@@ -196,8 +200,8 @@ export const Dashboard = () => {
       {/* Analytics */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 
-        {/* Relatório Financeiro */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden lg:col-span-1 flex flex-col">
+        {/* Relatório Financeiro — apenas diretor e staff */}
+        {user?.perfil !== 'treinador' && <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden lg:col-span-1 flex flex-col">
           <div className="px-6 py-4 border-b border-slate-100 flex flex-col space-y-3">
             <div className="flex justify-between items-center">
               <h2 className="font-semibold text-slate-900">Relatório Financeiro</h2>
@@ -273,10 +277,10 @@ export const Dashboard = () => {
               </div>
             )}
           </div>
-        </div>
+        </div>}
 
         {/* Performance e Assiduidade */}
-        <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden lg:col-span-2 flex flex-col">
+        <div className={`bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col ${user?.perfil === 'treinador' ? 'lg:col-span-3' : 'lg:col-span-2'}`}>
           <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
             <h2 className="font-semibold text-slate-900">Performance e Assiduidade</h2>
             <div className="flex items-center space-x-3">

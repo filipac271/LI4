@@ -1,13 +1,14 @@
 package pt.belavida.api.model;
 
 import jakarta.persistence.*;
+import java.util.UUID;
 
 @Entity
 @Table(name = "utilizadores")
 public class Utilizador {
 
     @Id
-    private String id;
+    private UUID id;
 
     @Column(nullable = false)
     private String nome;
@@ -21,8 +22,8 @@ public class Utilizador {
     @Column(nullable = false)
     private Boolean ativo = true;
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
+    public UUID getId() { return id; }
+    public void setId(UUID id) { this.id = id; }
 
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
