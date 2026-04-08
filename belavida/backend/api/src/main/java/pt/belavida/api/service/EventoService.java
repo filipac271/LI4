@@ -58,7 +58,6 @@ public class EventoService {
         evento.setHora(dadosNovos.getHora());
         evento.setLocal(dadosNovos.getLocal());
         evento.setAdversario(dadosNovos.getAdversario());
-        evento.setResultado(dadosNovos.getResultado());
 
         return eventoRepository.save(evento);
     }
