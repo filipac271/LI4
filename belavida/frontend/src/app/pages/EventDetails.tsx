@@ -24,7 +24,6 @@ interface Evento {
   hora: string;
   local: string;
   adversario?: string;
-  resultado?: string;
 }
 
 interface PresencaRecord {
@@ -32,15 +31,17 @@ interface PresencaRecord {
   justificacao?: string;
 }
 
-interface SetVolei {
-  belavida: number;
-  adversario: number;
+interface SetJogo {
+  numeroSet: number;
+  pontosBelavida: number;
+  pontosAdversario: number;
 }
 
 interface Resultado {
-  sets: SetVolei[];
+  id?: string;
   setsBelavida: number;
   setsAdversario: number;
+  sets: SetJogo[];
 }
 
 export const EventDetailsPage = () => {
@@ -89,12 +90,12 @@ export const EventDetailsPage = () => {
           });
           setConvocados(convMap);
 
-          if (ev.resultado) {
-            try {
-              setResultado(JSON.parse(ev.resultado));
-            } catch {
-              setResultado(null);
-            }
+          // Carregar resultado da base de dados
+          try {
+            const res = await api.get(`/api/eventos/${id}/resultado`);
+            if (res) setResultado(res);
+          } catch {
+            setResultado(null);
           }
         }
       } catch (err) {
@@ -187,22 +188,26 @@ export const EventDetailsPage = () => {
     document.body.removeChild(link);
   };
 
-  const atualizarSet = (index: number, campo: 'belavida' | 'adversario', valor: number) => {
+  const atualizarSet = (index: number, campo: 'pontosBelavida' | 'pontosAdversario', valor: number) => {
     if (!resultado) return;
     const novos = resultado.sets.map((s, i) =>
       i === index ? { ...s, [campo]: valor } : s
     );
-    const setsBelavida = novos.filter(s => s.belavida > s.adversario).length;
-    const setsAdversario = novos.filter(s => s.adversario > s.belavida).length;
-    setResultado({ sets: novos, setsBelavida, setsAdversario });
+    const setsBelavida = novos.filter(s => s.pontosBelavida > s.pontosAdversario).length;
+    const setsAdversario = novos.filter(s => s.pontosAdversario > s.pontosBelavida).length;
+    setResultado({ ...resultado, sets: novos, setsBelavida, setsAdversario });
   };
 
   const iniciarEdicaoResultado = () => {
     if (!resultado) {
       setResultado({
-        sets: Array(numSets).fill(null).map(() => ({ belavida: 0, adversario: 0 })),
         setsBelavida: 0,
-        setsAdversario: 0
+        setsAdversario: 0,
+        sets: Array(numSets).fill(null).map((_, i) => ({
+          numeroSet: i + 1,
+          pontosBelavida: 0,
+          pontosAdversario: 0
+        }))
       });
     }
     setEditandoResultado(true);
@@ -214,37 +219,29 @@ export const EventDetailsPage = () => {
     for (let i = 0; i < resultado.sets.length; i++) {
       const set = resultado.sets[i];
       const pontuacaoMaxima = i === 4 ? 15 : 25;
-      const maiorPontuacao = Math.max(set.belavida, set.adversario);
-      const menorPontuacao = Math.min(set.belavida, set.adversario);
+      const maiorPontuacao = Math.max(set.pontosBelavida, set.pontosAdversario);
+      const menorPontuacao = Math.min(set.pontosBelavida, set.pontosAdversario);
       const diferenca = maiorPontuacao - menorPontuacao;
 
-      if (set.belavida < 0 || set.adversario < 0) {
+      if (set.pontosBelavida < 0 || set.pontosAdversario < 0) {
         return `Set ${i + 1}: a pontuação não pode ser negativa.`;
       }
-
-      if (set.belavida === set.adversario) {
+      if (set.pontosBelavida === set.pontosAdversario) {
         return `Set ${i + 1}: o set não pode terminar empatado — é necessária uma diferença de 2 pontos.`;
       }
-
       if (diferenca < 2) {
         return `Set ${i + 1}: é necessária uma diferença mínima de 2 pontos para ganhar o set.`;
       }
-
       if (maiorPontuacao < pontuacaoMaxima) {
         return `Set ${i + 1}: o vencedor precisa de pelo menos ${pontuacaoMaxima} pontos.`;
       }
-
-      if (maiorPontuacao > pontuacaoMaxima) {
-        if (menorPontuacao !== maiorPontuacao - 2) {
-          return `Set ${i + 1}: em prolongamento a diferença tem de ser exatamente de 2 pontos (ex: 26-24, 27-25).`;
-        }
+      if (maiorPontuacao > pontuacaoMaxima && menorPontuacao !== maiorPontuacao - 2) {
+        return `Set ${i + 1}: em prolongamento a diferença tem de ser exatamente de 2 pontos (ex: 26-24, 27-25).`;
       }
-
       if (maiorPontuacao === pontuacaoMaxima && menorPontuacao > pontuacaoMaxima - 2) {
         return `Set ${i + 1}: se o set termina ${pontuacaoMaxima}-${menorPontuacao}, é necessário continuar até haver diferença de 2 pontos.`;
       }
     }
-
     return null;
   };
 
@@ -258,8 +255,26 @@ export const EventDetailsPage = () => {
     }
 
     try {
-      await api.put(`/api/eventos/${id}/resultado`, {
-        resultado: JSON.stringify(resultado)
+      const res = await api.post(`/api/eventos/${id}/resultado`, {
+        setsBelavida: resultado.setsBelavida,
+        setsAdversario: resultado.setsAdversario,
+        sets: resultado.sets.map(s => ({
+          belavida: s.pontosBelavida,
+          adversario: s.pontosAdversario
+        }))
+      });
+      
+      const setsFinais = res.sets || resultado.sets;
+      
+      // Recalcular sempre no frontend para garantir que está correto
+      const setsBelavida = setsFinais.filter((s: SetJogo) => s.pontosBelavida > s.pontosAdversario).length;
+      const setsAdversario = setsFinais.filter((s: SetJogo) => s.pontosAdversario > s.pontosBelavida).length;
+      
+      setResultado({
+        ...res,
+        sets: setsFinais,
+        setsBelavida,
+        setsAdversario
       });
       alert('Resultado gravado com sucesso!');
       setEditandoResultado(false);
@@ -277,69 +292,63 @@ export const EventDetailsPage = () => {
       </div>
 
       {/* Cabeçalho do evento */}
-<div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-  {/* Barra de cor no topo */}
-  <div className={`h-2 w-full ${isGame ? 'bg-blue-500' : 'bg-emerald-500'}`} />
+      <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+        <div className={`h-2 w-full ${isGame ? 'bg-blue-500' : 'bg-emerald-500'}`} />
+        <div className="p-6">
+          <div className="flex items-center space-x-3 mb-4">
+            <h1 className="text-2xl font-bold text-slate-900">
+              {isGame ? 'Convocatória de Jogo' : 'Registo de Presenças'}
+            </h1>
+            <Badge variant={isGame ? 'default' : 'success'}>
+              {isGame ? 'Jogo' : 'Treino'}
+            </Badge>
+          </div>
 
-  <div className="p-6">
-    {/* Título e badge */}
-    <div className="flex items-center space-x-3 mb-4">
-      <h1 className="text-2xl font-bold text-slate-900">
-        {isGame ? 'Convocatória de Jogo' : 'Registo de Presenças'}
-      </h1>
-      <Badge variant={isGame ? 'default' : 'success'}>
-        {isGame ? 'Jogo' : 'Treino'}
-      </Badge>
-    </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
+            <div className="bg-slate-50 rounded-lg p-3">
+              <p className="text-xs text-slate-400 mb-1">Data</p>
+              <p className="text-sm font-semibold text-slate-800">
+                {format(parseISO(evento.data), "dd 'de' MMMM, yyyy", { locale: pt })}
+              </p>
+            </div>
+            <div className="bg-slate-50 rounded-lg p-3">
+              <p className="text-xs text-slate-400 mb-1">Hora</p>
+              <p className="text-sm font-semibold text-slate-800">{evento.hora}</p>
+            </div>
+            <div className="bg-slate-50 rounded-lg p-3">
+              <p className="text-xs text-slate-400 mb-1">Local</p>
+              <p className="text-sm font-semibold text-slate-800">{evento.local}</p>
+            </div>
+            {isGame && (
+              <div className="bg-blue-50 rounded-lg p-3">
+                <p className="text-xs text-blue-400 mb-1">Adversário</p>
+                <p className="text-sm font-semibold text-blue-800">
+                  {evento.adversario || 'Por definir'}
+                </p>
+              </div>
+            )}
+          </div>
 
-    {/* Detalhes do evento em cards */}
-    <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-      <div className="bg-slate-50 rounded-lg p-3">
-        <p className="text-xs text-slate-400 mb-1">Data</p>
-        <p className="text-sm font-semibold text-slate-800">
-          {format(parseISO(evento.data), "dd 'de' MMMM, yyyy", { locale: pt })}
-        </p>
-      </div>
-      <div className="bg-slate-50 rounded-lg p-3">
-        <p className="text-xs text-slate-400 mb-1">Hora</p>
-        <p className="text-sm font-semibold text-slate-800">{evento.hora}</p>
-      </div>
-      <div className="bg-slate-50 rounded-lg p-3">
-        <p className="text-xs text-slate-400 mb-1">Local</p>
-        <p className="text-sm font-semibold text-slate-800">{evento.local}</p>
-      </div>
-      {isGame && (
-        <div className="bg-blue-50 rounded-lg p-3">
-          <p className="text-xs text-blue-400 mb-1">Adversário</p>
-          <p className="text-sm font-semibold text-blue-800">
-            {evento.adversario || 'Por definir'}
-          </p>
+          <div className="flex flex-wrap gap-2">
+            {isGame && selectedCount > 0 && (
+              <Button variant="secondary" onClick={handleExportCSV} className="text-slate-600">
+                <Download className="h-4 w-4 mr-2" /> Exportar CSV
+              </Button>
+            )}
+            <Button onClick={handleGravar}>Gravar Alterações</Button>
+            {isGame && (
+              <Button
+                variant="secondary"
+                onClick={handleEnviarEmail}
+                disabled={selectedCount === 0}
+                className="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+              >
+                <Send className="h-4 w-4 mr-2" /> Enviar E-mail
+              </Button>
+            )}
+          </div>
         </div>
-      )}
-    </div>
-
-    {/* Botões */}
-    <div className="flex flex-wrap gap-2">
-      {isGame && selectedCount > 0 && (
-        <Button variant="secondary" onClick={handleExportCSV} className="text-slate-600">
-          <Download className="h-4 w-4 mr-2" /> Exportar CSV
-        </Button>
-      )}
-      <Button onClick={handleGravar}>Gravar Alterações</Button>
-      {isGame && (
-        <Button
-          variant="secondary"
-          onClick={handleEnviarEmail}
-          disabled={selectedCount === 0}
-          className="border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
-        >
-          <Send className="h-4 w-4 mr-2" /> Enviar E-mail
-        </Button>
-      )}
-    </div>
-  </div>
-</div>
-
+      </div>
 
       {/* Tabela de convocatória / presenças */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
@@ -497,12 +506,12 @@ export const EventDetailsPage = () => {
                   <tbody className="divide-y divide-slate-100">
                     {resultado.sets.map((set, i) => (
                       <tr key={i} className="hover:bg-slate-50">
-                        <td className="px-4 py-2 font-medium text-slate-700">Set {i + 1}</td>
-                        <td className={`px-4 py-2 font-bold ${set.belavida > set.adversario ? 'text-emerald-600' : 'text-slate-500'}`}>
-                          {set.belavida}
+                        <td className="px-4 py-2 font-medium text-slate-700">Set {set.numeroSet}</td>
+                        <td className={`px-4 py-2 font-bold ${set.pontosBelavida > set.pontosAdversario ? 'text-emerald-600' : 'text-slate-500'}`}>
+                          {set.pontosBelavida}
                         </td>
-                        <td className={`px-4 py-2 font-bold ${set.adversario > set.belavida ? 'text-red-500' : 'text-slate-500'}`}>
-                          {set.adversario}
+                        <td className={`px-4 py-2 font-bold ${set.pontosAdversario > set.pontosBelavida ? 'text-red-500' : 'text-slate-500'}`}>
+                          {set.pontosAdversario}
                         </td>
                       </tr>
                     ))}
@@ -523,12 +532,14 @@ export const EventDetailsPage = () => {
                       const n = parseInt(e.target.value);
                       setNumSets(n);
                       setResultado(prev => {
-                        const novos = Array(n).fill(null).map((_, i) =>
-                          prev?.sets[i] || { belavida: 0, adversario: 0 }
-                        );
-                        const setsBelavida = novos.filter(s => s.belavida > s.adversario).length;
-                        const setsAdversario = novos.filter(s => s.adversario > s.belavida).length;
-                        return { sets: novos, setsBelavida, setsAdversario };
+                        const novos = Array(n).fill(null).map((_, i) => ({
+                          numeroSet: i + 1,
+                          pontosBelavida: prev?.sets[i]?.pontosBelavida || 0,
+                          pontosAdversario: prev?.sets[i]?.pontosAdversario || 0,
+                        }));
+                        const setsBelavida = novos.filter(s => s.pontosBelavida > s.pontosAdversario).length;
+                        const setsAdversario = novos.filter(s => s.pontosAdversario > s.pontosBelavida).length;
+                        return { ...prev!, sets: novos, setsBelavida, setsAdversario };
                       });
                     }}
                   >
@@ -550,14 +561,14 @@ export const EventDetailsPage = () => {
                   <tbody className="divide-y divide-slate-100">
                     {resultado?.sets.map((set, i) => (
                       <tr key={i}>
-                        <td className="px-4 py-2 font-medium text-slate-700">Set {i + 1}</td>
+                        <td className="px-4 py-2 font-medium text-slate-700">Set {set.numeroSet}</td>
                         <td className="px-4 py-2">
                           <input
                             type="number"
                             min={0}
                             className="w-16 h-8 text-center rounded-md border border-slate-300 text-sm"
-                            value={set.belavida}
-                            onChange={(e) => atualizarSet(i, 'belavida', parseInt(e.target.value) || 0)}
+                            value={set.pontosBelavida}
+                            onChange={(e) => atualizarSet(i, 'pontosBelavida', parseInt(e.target.value) || 0)}
                           />
                         </td>
                         <td className="px-4 py-2">
@@ -565,8 +576,8 @@ export const EventDetailsPage = () => {
                             type="number"
                             min={0}
                             className="w-16 h-8 text-center rounded-md border border-slate-300 text-sm"
-                            value={set.adversario}
-                            onChange={(e) => atualizarSet(i, 'adversario', parseInt(e.target.value) || 0)}
+                            value={set.pontosAdversario}
+                            onChange={(e) => atualizarSet(i, 'pontosAdversario', parseInt(e.target.value) || 0)}
                           />
                         </td>
                         <td className="px-4 py-2 text-xs text-slate-400">

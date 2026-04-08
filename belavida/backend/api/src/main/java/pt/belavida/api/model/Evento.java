@@ -27,8 +27,6 @@ public class Evento {
 
     private String adversario;
 
-    private String resultado;
-
     @Column(name = "criado_em")
     private LocalDate criadoEm;
 
@@ -50,9 +48,6 @@ public class Evento {
 
     public String getAdversario() { return adversario; }
     public void setAdversario(String adversario) { this.adversario = adversario; }
-
-    public String getResultado() { return resultado; }
-    public void setResultado(String resultado) { this.resultado = resultado; }
 
     public LocalDate getCriadoEm() { return criadoEm; }
     public void setCriadoEm(LocalDate criadoEm) { this.criadoEm = criadoEm; }
