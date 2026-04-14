@@ -1,5 +1,6 @@
 package pt.belavida.api.service;
 
+import jakarta.annotation.PostConstruct;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import pt.belavida.api.model.Atleta;
@@ -16,6 +17,12 @@ public class QuotaScheduler {
     public QuotaScheduler(AtletaRepository atletaRepository, QuotaService quotaService) {
         this.atletaRepository = atletaRepository;
         this.quotaService = quotaService;
+    }
+
+    // Ao arrancar a aplicação, garante que as quotas do mês atual existem
+    @PostConstruct
+    public void inicializar() {
+        gerarQuotasMesAtual();
     }
 
     // Corre no primeiro dia de cada mês à meia-noite

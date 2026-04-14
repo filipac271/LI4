@@ -22,9 +22,6 @@ dependencies {
   implementation 'org.springframework.boot:spring-boot-starter-security'
   implementation 'org.springframework.boot:spring-boot-starter-web'
   
-  // ADICIONADO: A dependência mágica que vai ler as chaves do Supabase e validar o JWT
-  implementation 'org.springframework.boot:spring-boot-starter-oauth2-resource-server'
-  
   implementation 'org.springframework.boot:spring-boot-starter-mail'
   implementation 'com.itextpdf:itextpdf:5.5.13.3'
   
