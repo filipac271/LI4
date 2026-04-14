@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip as RechartsTooltip, Legend } from 'recharts';
 import { Badge } from '../components/ui';
 import { api } from '../../lib/api';
+import { supabase } from '../../lib/supabase';
 
 interface PerformanceStat {
   id: string;
@@ -77,14 +78,12 @@ export const Dashboard = () => {
         const atletas = await api.get('/api/atletas');
         const stats = await Promise.all(
           atletas.map(async (a: any) => {
-            const [presencas, convocatorias] = await Promise.all([
-              api.get(`/api/eventos/${a.id}/presencas`).catch(() => []),
-              api.get(`/api/atletas/${a.id}/convocatorias`).catch(() => []),
+            const [assiduidadeData, convocatorias] = await Promise.all([
+              api.get(`/api/eventos/atletas/${a.id}/assiduidade`).catch(() => ({ assiduidade: 0 })),
+              api.get(`/api/eventos/atletas/${a.id}/convocatorias`).catch(() => []),
             ]);
 
-            const total = presencas.length;
-            const presentes = presencas.filter((p: any) => p.estado === 'presente').length;
-            const assiduidade = total === 0 ? 0 : Math.round((presentes / total) * 100);
+            const assiduidade = Math.round(assiduidadeData.assiduidade ?? 0);
 
             return {
               id: a.id,
@@ -135,20 +134,27 @@ export const Dashboard = () => {
     document.body.removeChild(link);
   };
 
+  const downloadPdf = async (path: string, filename: string) => {
+    const { data: { session } } = await supabase.auth.getSession();
+    const headers: Record<string, string> = {};
+    if (session?.access_token) {
+      headers['Authorization'] = `Bearer ${session.access_token}`;
+    }
+    const response = await fetch(`${import.meta.env.VITE_API_URL}${path}`, { headers });
+    if (!response.ok) throw new Error('Erro ao gerar relatório.');
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', filename);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
   const handleExportRelatorioMensalPDF = async () => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/quotas/relatorio/mensal/${periodo}`
-      );
-      if (!response.ok) throw new Error('Erro ao gerar relatório.');
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `Relatorio_Financeiro_${periodo}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await downloadPdf(`/api/quotas/relatorio/mensal/${periodo}`, `Relatorio_Financeiro_${periodo}.pdf`);
     } catch (err) {
       alert('Erro ao gerar relatório financeiro PDF.');
     }
@@ -156,18 +162,7 @@ export const Dashboard = () => {
 
   const handleExportPerformancePDF = async () => {
     try {
-      const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/quotas/relatorio/performance`
-      );
-      if (!response.ok) throw new Error('Erro ao gerar relatório.');
-      const blob = await response.blob();
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', 'Relatorio_Performance.pdf');
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
+      await downloadPdf('/api/quotas/relatorio/performance', 'Relatorio_Performance.pdf');
     } catch (err) {
       alert('Erro ao gerar relatório de performance PDF.');
     }
