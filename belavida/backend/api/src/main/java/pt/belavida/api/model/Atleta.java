@@ -39,7 +39,10 @@ public class Atleta {
     @Column(name = "criado_em")
     private LocalDate criadoEm;
 
-    // Getters e Setters
+    @ManyToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "escalao_id", nullable = false)
+    private Escalao escalao;
+
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
 
@@ -69,4 +72,7 @@ public class Atleta {
 
     public LocalDate getCriadoEm() { return criadoEm; }
     public void setCriadoEm(LocalDate criadoEm) { this.criadoEm = criadoEm; }
+
+    public Escalao getEscalao() { return escalao; }
+    public void setEscalao(Escalao escalao) { this.escalao = escalao; }
 }

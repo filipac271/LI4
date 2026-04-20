@@ -31,6 +31,16 @@ public class AtletaController {
         return ResponseEntity.ok(atletaService.listarInativos());
     }
 
+    // GET /api/atletas/por-evento/{eventoId} → lista atletas ativos do escalão do evento
+    @GetMapping("/por-evento/{eventoId}")
+    public ResponseEntity<?> listarPorEvento(@PathVariable UUID eventoId) {
+        try {
+            return ResponseEntity.ok(atletaService.listarAtivosPorEvento(eventoId));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
     // POST /api/atletas → registar novo atleta
     @PostMapping
     public ResponseEntity<?> registar(@RequestBody Atleta atleta) {

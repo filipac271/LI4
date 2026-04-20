@@ -2,7 +2,11 @@ package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
 import pt.belavida.api.model.Atleta;
+import pt.belavida.api.model.Escalao;
+import pt.belavida.api.model.Evento;
 import pt.belavida.api.repository.AtletaRepository;
+import pt.belavida.api.repository.EscalaoRepository;
+import pt.belavida.api.repository.EventoRepository;
 import pt.belavida.api.repository.QuotaRepository;
 import pt.belavida.api.model.Quota;
 import java.time.LocalDate;
@@ -14,10 +18,17 @@ public class AtletaService {
 
     private final AtletaRepository atletaRepository;
     private final QuotaRepository quotaRepository;
+    private final EscalaoRepository escalaoRepository;
+    private final EventoRepository eventoRepository;
 
-    public AtletaService(AtletaRepository atletaRepository, QuotaRepository quotaRepository) {
+    public AtletaService(AtletaRepository atletaRepository,
+                         QuotaRepository quotaRepository,
+                         EscalaoRepository escalaoRepository,
+                         EventoRepository eventoRepository) {
         this.atletaRepository = atletaRepository;
         this.quotaRepository = quotaRepository;
+        this.escalaoRepository = escalaoRepository;
+        this.eventoRepository = eventoRepository;
     }
 
     public List<Atleta> listarAtivos() {
@@ -28,6 +39,12 @@ public class AtletaService {
         return atletaRepository.findByAtivo(false);
     }
 
+    public List<Atleta> listarAtivosPorEvento(UUID eventoId) {
+        Evento evento = eventoRepository.findById(eventoId)
+            .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
+        return atletaRepository.findByAtivoAndEscalao(true, evento.getEscalao());
+    }
+
     public Atleta registar(Atleta atleta) {
         if (atletaRepository.existsByNif(atleta.getNif())) {
             throw new IllegalArgumentException("Já existe um atleta com este NIF.");
@@ -35,11 +52,16 @@ public class AtletaService {
         if (atletaRepository.existsByCc(atleta.getCc())) {
             throw new IllegalArgumentException("Já existe um atleta com este CC.");
         }
+        if (atleta.getEscalao() == null || atleta.getEscalao().getId() == null) {
+            throw new IllegalArgumentException("Escalão é obrigatório.");
+        }
+        Escalao escalao = escalaoRepository.findById(atleta.getEscalao().getId())
+            .orElseThrow(() -> new IllegalArgumentException("Escalão não encontrado."));
+        atleta.setEscalao(escalao);
         atleta.setAtivo(true);
         atleta.setCriadoEm(LocalDate.now());
         Atleta novoAtleta = atletaRepository.save(atleta);
 
-        // Criar quota do mês atual automaticamente
         String periodo = LocalDate.now().getYear() + "-" +
                         String.format("%02d", LocalDate.now().getMonthValue());
         Quota quota = new Quota();
@@ -62,6 +84,12 @@ public class AtletaService {
         atleta.setEmail(dadosNovos.getEmail());
         atleta.setContactoEmergencia(dadosNovos.getContactoEmergencia());
         atleta.setDadosMedicos(dadosNovos.getDadosMedicos());
+
+        if (dadosNovos.getEscalao() != null && dadosNovos.getEscalao().getId() != null) {
+            Escalao escalao = escalaoRepository.findById(dadosNovos.getEscalao().getId())
+                .orElseThrow(() -> new IllegalArgumentException("Escalão não encontrado."));
+            atleta.setEscalao(escalao);
+        }
 
         return atletaRepository.save(atleta);
     }
