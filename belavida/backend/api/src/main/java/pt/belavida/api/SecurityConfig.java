@@ -51,6 +51,11 @@ public class SecurityConfig {
                 // Permitir preflight CORS
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
+                // Escalões
+                .requestMatchers(HttpMethod.GET, "/api/escaloes/**").hasAnyRole("DIRETOR", "STAFF", "TREINADOR")
+                .requestMatchers(HttpMethod.POST, "/api/escaloes/**").hasAnyRole("DIRETOR", "STAFF")
+                .requestMatchers(HttpMethod.PUT, "/api/escaloes/**").hasAnyRole("DIRETOR", "STAFF")
+
                 // Atletas
                 .requestMatchers(HttpMethod.GET, "/api/atletas/**").hasAnyRole("DIRETOR", "STAFF", "TREINADOR")
                 .requestMatchers(HttpMethod.POST, "/api/atletas/**").hasAnyRole("DIRETOR", "STAFF")

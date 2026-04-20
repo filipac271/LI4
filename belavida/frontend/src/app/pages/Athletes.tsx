@@ -4,6 +4,7 @@ import { useAppContext } from '../store';
 import { Button, Input, Badge } from '../components/ui';
 import { Search, Plus, Edit2, ArchiveX } from 'lucide-react';
 import { api } from '../../lib/api';
+import { EscalaoBadge } from '../components/EscalaoBadge';
 
 export interface Atleta {
   id: string;
@@ -15,6 +16,7 @@ export interface Atleta {
   contactoEmergencia: string;
   dadosMedicos: string;
   ativo: boolean;
+  escalao?: { id: string; nome: string };
 }
 
 export const AthletesPage = () => {
@@ -112,7 +114,7 @@ export const AthletesPage = () => {
               <thead className="bg-slate-50 text-slate-500">
                 <tr>
                   <th className="px-6 py-3 font-medium">Nome</th>
-                  <th className="px-6 py-3 font-medium">Data Nascimento</th>
+                  <th className="px-6 py-3 font-medium">Escalão</th>
                   <th className="px-6 py-3 font-medium">NIF</th>
                   <th className="px-6 py-3 font-medium">Estado</th>
                   <th className="px-6 py-3 font-medium text-right">Ações</th>
@@ -122,7 +124,9 @@ export const AthletesPage = () => {
                 {filteredAtletas.map(a => (
                   <tr key={a.id} className="hover:bg-slate-50">
                     <td className="px-6 py-4 font-medium text-slate-800">{a.nome}</td>
-                    <td className="px-6 py-4 text-slate-500">{a.dataNascimento}</td>
+                    <td className="px-6 py-4">
+                      {a.escalao ? <EscalaoBadge nome={a.escalao.nome} /> : <span className="text-slate-300">—</span>}
+                    </td>
                     <td className="px-6 py-4 text-slate-500">{a.nif}</td>
                     <td className="px-6 py-4">
                       <Badge variant={a.ativo ? 'success' : 'default'}>

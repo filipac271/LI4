@@ -69,7 +69,7 @@ export const EventDetailsPage = () => {
         const ev = await api.get(`/api/eventos/${id}`);
         setEvento(ev);
 
-        const ats = await api.get('/api/atletas');
+        const ats = await api.get(`/api/atletas/por-evento/${id}`);
         setAtletas(ats);
 
         if (ev.tipo === 'treino') {
