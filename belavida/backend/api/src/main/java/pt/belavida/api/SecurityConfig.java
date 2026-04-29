@@ -71,6 +71,7 @@ public class SecurityConfig {
                 // Eventos
                 .requestMatchers(HttpMethod.GET, "/api/eventos/**").hasAnyRole("DIRETOR", "STAFF", "TREINADOR")
                 .requestMatchers(HttpMethod.POST, "/api/eventos").hasRole("TREINADOR")
+                .requestMatchers(HttpMethod.PUT, "/api/eventos/**").hasRole("TREINADOR")
                 .requestMatchers(HttpMethod.DELETE, "/api/eventos/**").hasRole("TREINADOR")
                 .requestMatchers(HttpMethod.POST, "/api/eventos/*/presencas").hasRole("TREINADOR")
                 .requestMatchers(HttpMethod.POST, "/api/eventos/*/convocatoria").hasRole("TREINADOR")
