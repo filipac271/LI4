@@ -11,8 +11,10 @@ import java.util.UUID;
 public interface QuotaRepository extends JpaRepository<Quota, UUID> {
     
     List<Quota> findByEstado(String estado);
-    
+
+    List<Quota> findByEstadoAndPeriodoLessThan(String estado, String periodo);
+
     List<Quota> findByAtleta(Atleta atleta);
-    
+
     boolean existsByAtletaAndPeriodo(Atleta atleta, String periodo);
 }

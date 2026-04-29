@@ -28,10 +28,12 @@ public class QuotaScheduler {
     // Corre no primeiro dia de cada mês à meia-noite
     @Scheduled(cron = "0 0 0 1 * *")
     public void gerarQuotasMensais() {
-        List<Atleta> atletas = atletaRepository.findByAtivo(true);
-        String periodo = LocalDate.now().getYear() + "-" + 
+        String periodo = LocalDate.now().getYear() + "-" +
                         String.format("%02d", LocalDate.now().getMonthValue());
 
+        quotaService.marcarAtrasosAnteriores(periodo);
+
+        List<Atleta> atletas = atletaRepository.findByAtivo(true);
         for (Atleta atleta : atletas) {
             try {
                 quotaService.criar(atleta.getId(), periodo, 20.0);

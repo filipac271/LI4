@@ -39,7 +39,18 @@ public class QuotaService {
     }
 
     public List<Quota> listarPendentes() {
-        return quotaRepository.findByEstado("pendente");
+        List<Quota> pendentes = quotaRepository.findByEstado("pendente");
+        List<Quota> atraso = quotaRepository.findByEstado("atraso");
+        pendentes.addAll(atraso);
+        return pendentes;
+    }
+
+    public void marcarAtrasosAnteriores(String periodoAtual) {
+        List<Quota> emAtraso = quotaRepository.findByEstadoAndPeriodoLessThan("pendente", periodoAtual);
+        for (Quota q : emAtraso) {
+            q.setEstado("atraso");
+            quotaRepository.save(q);
+        }
     }
 
     public List<Quota> listarPorAtleta(UUID atletaId) {
