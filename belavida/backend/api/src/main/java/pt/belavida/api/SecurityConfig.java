@@ -79,6 +79,10 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.POST, "/api/eventos/*/resultado").hasRole("TREINADOR")
 
                 .anyRequest().authenticated()
+            )
+            .exceptionHandling(ex -> ex
+                .authenticationEntryPoint((request, response, authException) ->
+                    response.sendError(401, "Não autenticado."))
             );
 
         return http.build();

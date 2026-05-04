@@ -2,6 +2,7 @@ plugins {
   id 'java'
   id 'org.springframework.boot' version '3.5.13'
   id 'io.spring.dependency-management' version '1.1.7'
+  id 'jacoco'
 }
 
 group = 'pt.belavida'
@@ -30,6 +31,7 @@ dependencies {
   testImplementation 'org.springframework.boot:spring-boot-starter-test'
   testImplementation 'org.springframework.security:spring-security-test'
   testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+  testRuntimeOnly 'com.h2database:h2'
   
   // NOTA: Removi as dependências do 'io.jsonwebtoken' (jjwt) porque o 
   // oauth2-resource-server já traz a biblioteca nativa do Spring para lidar com JWTs.
@@ -37,4 +39,26 @@ dependencies {
 
 tasks.named('test') {
   useJUnitPlatform()
+  finalizedBy jacocoTestReport
+}
+
+jacoco {
+  toolVersion = '0.8.11'
+}
+
+jacocoTestReport {
+  dependsOn test
+  reports {
+    xml.required = true
+    html.required = true
+  }
+  afterEvaluate {
+    classDirectories.setFrom(files(classDirectories.files.collect {
+      fileTree(dir: it, exclude: [
+        'pt/belavida/api/ApiApplication.class',
+        'pt/belavida/api/model/**',
+        'pt/belavida/api/repository/**',
+      ])
+    }))
+  }
 }
