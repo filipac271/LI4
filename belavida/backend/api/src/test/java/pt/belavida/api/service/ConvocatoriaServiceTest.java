@@ -123,7 +123,7 @@ class ConvocatoriaServiceTest {
         convocatoriaService.registarEmLote(eventoId, List.of(atletaId, atletaId2));
 
         verify(convocatoriaRepository).deleteAll(any());
-        verify(convocatoriaRepository, times(2)).save(any(Convocatoria.class));
+        verify(convocatoriaRepository).saveAll(argThat(list -> ((java.util.List<?>) list).size() == 2));
     }
 
     @Test

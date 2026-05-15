@@ -1,6 +1,8 @@
 package pt.belavida.api.service;
 
 import jakarta.annotation.PostConstruct;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import pt.belavida.api.model.Atleta;
@@ -10,6 +12,8 @@ import java.util.List;
 
 @Component
 public class QuotaScheduler {
+
+    private static final Logger log = LoggerFactory.getLogger(QuotaScheduler.class);
 
     private final AtletaRepository atletaRepository;
     private final QuotaService quotaService;
@@ -52,9 +56,9 @@ public class QuotaScheduler {
         for (Atleta atleta : atletas) {
             try {
                 quotaService.criar(atleta.getId(), periodo, 20.0);
-                System.out.println("Quota criada para " + atleta.getNome() + " período " + periodo);
+                log.debug("Quota criada para período {}", periodo);
             } catch (IllegalArgumentException e) {
-                System.out.println("Quota já existe para " + atleta.getNome());
+                log.debug("Quota já existe para período {}", periodo);
             }
         }
     }

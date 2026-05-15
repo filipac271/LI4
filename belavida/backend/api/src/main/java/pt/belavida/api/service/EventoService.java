@@ -1,6 +1,7 @@
 package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Escalao;
 import pt.belavida.api.model.Evento;
 import pt.belavida.api.repository.EscalaoRepository;
@@ -32,6 +33,7 @@ public class EventoService {
         return eventoRepository.findByTipo(tipo);
     }
 
+    @Transactional
     public Evento criar(Evento evento) {
         if (evento.getData().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Não é possível criar um evento no passado.");
@@ -54,6 +56,7 @@ public class EventoService {
             .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
     }
 
+    @Transactional
     public Evento atualizar(UUID id, Evento dadosNovos) {
         Evento evento = eventoRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
@@ -72,6 +75,7 @@ public class EventoService {
         return eventoRepository.save(evento);
     }
 
+    @Transactional
     public void cancelar(UUID id) {
         Evento evento = eventoRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));

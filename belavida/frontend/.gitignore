@@ -18,6 +18,10 @@ yarn-debug.log*
 .vscode/
 .idea/
 
+# Playwright (outputs gerados automaticamente)
+playwright-report/
+test-results/
+
 # Sistema
 .DS_Store
 Thumbs.db

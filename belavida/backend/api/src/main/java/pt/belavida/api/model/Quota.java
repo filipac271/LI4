@@ -5,7 +5,9 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
-@Table(name = "quotas")
+@Table(name = "quotas", uniqueConstraints = {
+    @UniqueConstraint(columnNames = {"atleta_id", "periodo"})
+})
 public class Quota {
 
     @Id

@@ -1,6 +1,7 @@
 package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Atleta;
 import pt.belavida.api.model.Convocatoria;
 import pt.belavida.api.model.Presenca;
@@ -38,6 +39,7 @@ public class QuotaService {
         this.convocatoriaRepository = convocatoriaRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<Quota> listarPendentes() {
         List<Quota> pendentes = quotaRepository.findByEstado("pendente");
         List<Quota> atraso = quotaRepository.findByEstado("atraso");
@@ -45,12 +47,11 @@ public class QuotaService {
         return pendentes;
     }
 
+    @Transactional
     public void marcarAtrasosAnteriores(String periodoAtual) {
         List<Quota> emAtraso = quotaRepository.findByEstadoAndPeriodoLessThan("pendente", periodoAtual);
-        for (Quota q : emAtraso) {
-            q.setEstado("atraso");
-            quotaRepository.save(q);
-        }
+        emAtraso.forEach(q -> q.setEstado("atraso"));
+        quotaRepository.saveAll(emAtraso);
     }
 
     public List<Quota> listarPorAtleta(UUID atletaId) {
@@ -59,6 +60,7 @@ public class QuotaService {
         return quotaRepository.findByAtleta(atleta);
     }
 
+    @Transactional
     public Quota criar(UUID atletaId, String periodo, Double valor) {
         Atleta atleta = atletaRepository.findById(atletaId)
             .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
@@ -77,6 +79,7 @@ public class QuotaService {
         return quotaRepository.save(quota);
     }
 
+    @Transactional
     public Quota marcarPaga(UUID id) {
         Quota quota = quotaRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Quota não encontrada."));
@@ -102,19 +105,21 @@ public class QuotaService {
         return quotaAtualizada;
     }
 
+    @Transactional
     public Quota registarNotificacao(UUID id) {
         Quota quota = quotaRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Quota não encontrada."));
 
-        // Enviar email real
+        quota.setNotificadoEm(LocalDate.now());
+        Quota saved = quotaRepository.save(quota);
+
         emailService.enviarCobranca(
             quota.getAtleta().getEmail(),
             quota.getAtleta().getNome(),
             quota.getPeriodo()
         );
 
-        quota.setNotificadoEm(LocalDate.now());
-        return quotaRepository.save(quota);
+        return saved;
     }
 
     public List<Quota> listarTodas() {

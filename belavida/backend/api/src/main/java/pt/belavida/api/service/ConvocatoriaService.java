@@ -1,6 +1,7 @@
 package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Atleta;
 import pt.belavida.api.model.Convocatoria;
 import pt.belavida.api.model.Evento;
@@ -41,6 +42,7 @@ public class ConvocatoriaService {
         return convocatoriaRepository.findByAtleta(atleta);
     }
 
+    @Transactional
     public void registarEmLote(UUID eventoId, List<UUID> atletaIds) {
         Evento evento = eventoRepository.findById(eventoId)
             .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
@@ -56,6 +58,7 @@ public class ConvocatoriaService {
         List<Convocatoria> existentes = convocatoriaRepository.findByEvento(evento);
         convocatoriaRepository.deleteAll(existentes);
 
+        List<Convocatoria> novas = new java.util.ArrayList<>();
         for (UUID atletaId : atletaIds) {
             Atleta atleta = atletaRepository.findById(atletaId)
                 .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
@@ -65,10 +68,12 @@ public class ConvocatoriaService {
             convocatoria.setAtleta(atleta);
             convocatoria.setNotificado(false);
             convocatoria.setCriadoEm(LocalDate.now());
-            convocatoriaRepository.save(convocatoria);
+            novas.add(convocatoria);
         }
+        convocatoriaRepository.saveAll(novas);
     }
 
+    @Transactional
     public void marcarNotificado(UUID eventoId) {
         Evento evento = eventoRepository.findById(eventoId)
             .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
@@ -76,7 +81,11 @@ public class ConvocatoriaService {
         List<Convocatoria> convocados = convocatoriaRepository.findByEvento(evento);
 
         for (Convocatoria c : convocados) {
-            // Enviar email real a cada convocado
+            c.setNotificado(true);
+            convocatoriaRepository.save(c);
+        }
+
+        for (Convocatoria c : convocados) {
             emailService.enviarConvocatoria(
                 c.getAtleta().getEmail(),
                 c.getAtleta().getNome(),
@@ -84,8 +93,6 @@ public class ConvocatoriaService {
                 evento.getHora().toString(),
                 evento.getLocal()
             );
-            c.setNotificado(true);
-            convocatoriaRepository.save(c);
         }
     }
 }

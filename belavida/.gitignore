@@ -1,0 +1,8 @@
+# Variáveis de ambiente com segredos — NUNCA commit
+.env
+backend/api/src/main/resources/application-local.properties
+
+# Build artifacts
+backend/api/build/
+frontend/dist/
+frontend/node_modules/

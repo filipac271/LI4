@@ -295,7 +295,17 @@ O spec previa endpoints sob `/api/relatorios/`. Durante a implementação, os re
 ### 6.4 Estado `atraso` — Implementado durante revisão da Etapa 3
 O estado `atraso` estava previsto no modelo de dados mas nunca era atribuído. Durante a revisão final da Etapa 3 foi implementado: o scheduler mensal atualiza todas as quotas `pendente` de períodos anteriores para `atraso` antes de gerar as novas quotas do mês. O endpoint `GET /api/quotas/pendentes` foi atualizado para devolver ambos os estados.
 
-### 6.5 Recorrência — Implementada no frontend, não no backend
+### 6.5 CORS externalizado para variável de ambiente
+O relatório de qualidade identificou como risco o facto de a origem CORS (`http://localhost:5173`) estar hardcoded em `SecurityConfig`. O valor foi externalizado com `@Value("${cors.allowed-origin:http://localhost:5173}")`: o valor por defeito preserva o ambiente de desenvolvimento (`npm run dev` continua a funcionar sem qualquer configuração adicional), e em produção a origem é sobreposta pela propriedade de sistema ou variável de ambiente sem recompilação. A propriedade `cors.allowed-origin` foi declarada em `application.properties` e em `application-test.properties`.
+
+### 6.6 Testes E2E do frontend com Playwright
+A sugestão de um docente levou à instalação do Playwright 1.59.1 e à criação de testes end-to-end para o frontend. Foram criados 5 ficheiros de teste (`login`, `atletas`, `dashboard`, `utilizadores`, `mensalidades`, `agenda`) que somam 48 testes a correr em Chromium.
+
+O principal desafio técnico foi a navegação em SPA com autenticação baseada em contexto React: `page.goto()` para rotas protegidas provoca um reload completo do browser, o React reinicializa com `user = null`, e o `Layout.tsx` redireciona para o login antes de o `useEffect` restaurar a sessão Supabase. A solução foi navegar sempre via clique em links da sidebar após o login, preservando o contexto React e o token em memória.
+
+O Playwright foi configurado com `workers: 1` para evitar colisões na Supabase Auth API quando múltiplos workers tentam autenticar a mesma conta em paralelo — o que causava timeouts esporádicos quando vários ficheiros corriam simultaneamente.
+
+### 6.7 Recorrência — Implementada no frontend, não no backend
 O plano inicial assumia que a recorrência seria gerida pelo backend (receber uma data limite e gerar as ocorrências). A implementação final delega essa responsabilidade ao frontend: o [Schedule.tsx](frontend/src/app/pages/Schedule.tsx) faz 4 chamadas `POST /api/eventos` com datas semanais consecutivas. O backend permanece simples e stateless. A limitação é que o número de semanas é fixo em 4.
 
 ---
@@ -319,6 +329,20 @@ O desenvolvimento assistido por IA decorreu em duas sessões principais, documen
 | 9 | *"onde é que eu a obtenho e como é que eu faço isso?"* (sobre a service_role_key do Supabase) |
 | 10 | *"o aplication properties começa todo com spring. onde é que eu adiciono"* |
 | 11 | *"podes implementar"* (após fornecer a service_role_key) |
+
+### Sessão 3 (Testes E2E e parametrização CORS)
+
+| # | Prompt |
+|---|---|
+| 18 | *"CORS parametrizado — externalizar `http://localhost:5173` para variável de ambiente. quao complicado é implementar isto?"* |
+| 19 | *"o que muda para mim ao testar? continuo a correr npm run dev normal?"* |
+| 20 | *"sim"* (confirmação da parametrização CORS) |
+| 21 | *"eu queria utilizar o playwright para testar o frontend, foi sugerido por um professor, como é que eu faço isso"* |
+| 22 | *"sim"* (confirmação da instalação do Playwright) |
+| 23 | *"só 4 de 9 passaram, como é que eu faço para resolver?"* |
+| 24 | *"deviamos testar outras contas?"* |
+| 25 | *"sim"* (confirmação dos testes para a conta staff) |
+| 26 | *"altera os .md com as adicoes que foram feitos e os porques"* |
 
 ### Sessão 2 (após compactação de contexto)
 

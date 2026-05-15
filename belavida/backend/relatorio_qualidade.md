@@ -2,9 +2,9 @@
 
 **Norma aplicada:** ISO/IEC 25010:2023 — Systems and software Quality Requirements and Evaluation (SQuaRE)  
 **Âmbito:** Backend Spring Boot do sistema de gestão do Clube BelaVida  
-**Data:** 2026-05-04  
-**Versão avaliada:** branch `implementacao` (commit `a5602c07`)  
-**Artefactos de suporte:** 173 testes JUnit 5, relatório JaCoCo, matriz de rastreabilidade RF↔Testes
+**Data:** 2026-05-06  
+**Versão avaliada:** branch `implementacao` (commit `fd97fb15` + alterações pós-commit)  
+**Artefactos de suporte:** 173 testes JUnit 5 (Testcontainers PostgreSQL 15), relatório JaCoCo, matriz de rastreabilidade RF↔Testes
 
 ---
 
@@ -79,19 +79,19 @@ Sem especificação de capacidade máxima documentada. Para o contexto do domín
 
 ### 3.1 Co-existence
 
-- **CORS** configurado explicitamente em `SecurityConfig.corsConfigurationSource()`: origem permitida `http://localhost:5173`, métodos `GET/POST/PUT/DELETE/OPTIONS`, credentials permitidas
-- **Limitação:** A origem CORS está hardcoded para `localhost:5173`. Em produção, requer alteração no código-fonte (não configurável por variável de ambiente)
+- **CORS** configurado explicitamente em `SecurityConfig.corsConfigurationSource()`: origem permitida configurável, métodos `GET/POST/PUT/DELETE/OPTIONS`, credentials permitidas
+- A origem CORS foi externalizada para propriedade Spring (`cors.allowed-origin`) injetada via `@Value("${cors.allowed-origin:http://localhost:5173}")`. O valor por defeito preserva o ambiente de desenvolvimento (`npm run dev` continua a funcionar sem configuração extra); em produção é sobreposto por variável de ambiente sem recompilação. A propriedade está declarada em `application.properties` e em `application-test.properties`.
 
 ### 3.2 Interoperability
 
 | Integração | Mecanismo | Estado |
 |---|---|---|
-| Frontend SvelteKit | REST/JSON via CORS | Operacional |
+| Frontend React + TypeScript | REST/JSON via CORS | Operacional |
 | Supabase (autenticação) | JWT Bearer Token decodificado manualmente em `JwtAuthFilter` | Operacional |
 | Servidor SMTP (email) | JavaMail via `spring-boot-starter-mail` | Operacional (não testado com servidor real) |
 | iTextPDF (relatórios) | Biblioteca local, sem integração externa | Operacional |
 | PostgreSQL (produção) | Spring Data JPA / Hibernate | Operacional |
-| H2 (testes) | Perfil `test` com H2 in-memory | Operacional |
+| PostgreSQL (testes) | Perfil `test` com Testcontainers (PostgreSQL 15 em Docker) | Operacional |
 
 A API expõe exclusivamente JSON (`application/json`), com a excepção dos endpoints de PDF que devolvem `application/pdf` — contrato claro e standard.
 
@@ -148,8 +148,8 @@ A aplicação é stateless: um reinício não perde estado de sessão. A recuper
 
 ### 6.1 Confidentiality
 
-- **JWT Supabase:** os tokens são emitidos e assinados pelo Supabase; o backend apenas decodifica o payload (Base64), não verifica a assinatura criptográfica
-- **Limitação crítica:** A ausência de verificação de assinatura JWT significa que um token forjado (com `sub` válido na base de dados) seria aceite. Em produção, a mitigação é que o `sub` deve ser um UUID existente na tabela `utilizadores` — mas a segurança depende da obscuridade do UUID, não de criptografia
+- **JWT Supabase:** os tokens são emitidos e assinados pelo Supabase com o algoritmo ES256 (ECDSA P-256); o backend verifica criptograficamente a assinatura obtendo a chave pública EC do endpoint JWKS do Supabase (`/auth/v1/.well-known/jwks.json`) no arranque da aplicação
+- **Implementação:** `JwtAuthFilter` usa JJWT 0.12.6 com `Jwts.parser().verifyWith(PublicKey)` — tokens forjados são rejeitados com `JwtException` antes de qualquer acesso à base de dados
 
 ### 6.2 Integrity
 
@@ -168,7 +168,7 @@ A aplicação é stateless: um reinício não perde estado de sessão. A recuper
 
 ### 6.4 Accountability
 
-- `System.out.println("Auth: userId=" + userId + " perfil=" + ...)` em `JwtAuthFilter` — logging básico presente, mas via `stdout` (sem framework de logging estruturado). Em produção, os logs podem conter dados pessoais (UUID do utilizador) em texto simples
+- Logging estruturado via SLF4J/Logback em todos os componentes (`JwtAuthFilter`, `QuotaScheduler`): tokens rejeitados são registados com `log.warn`, sem exposição de dados pessoais (nomes, emails, UUIDs) nos logs
 
 ### 6.5 Non-repudiation
 
@@ -215,9 +215,10 @@ Cada camada tem responsabilidade única. Os controllers não contêm lógica de 
 ### 7.5 Testability
 
 - 83 testes unitários com Mockito (services isolados da BD)
-- 89 testes de integração com MockMvc + H2 em memória
+- 89 testes de integração com MockMvc + PostgreSQL 15 real via Testcontainers
 - Perfil `test` separado com configuração própria
 - `@MockitoBean` para isolar dependências externas (EmailService, PdfService)
+- **48 testes E2E de frontend com Playwright 1.59.1** (Chromium, Node 22) — cobrem Login, Atletas, Dashboard, Utilizadores, Mensalidades e Agenda; verificam RBAC ponta-a-ponta para as 3 contas (`director`, `staff`, `coach`). Ver `relatorio_cobertura.md` §5 para detalhe.
 
 **Limitações conhecidas:**
 - `EmailService` e `PdfService` com 0% de cobertura (dependências externas)
@@ -237,14 +238,14 @@ Cada camada tem responsabilidade única. Os controllers não contêm lógica de 
 | Runtime | Java 17 LTS (suporte até 2029) |
 | Framework | Spring Boot 3.5.x (versão actual, suporte longo) |
 | Base de dados (produção) | PostgreSQL via Spring Data JPA — mudança de BD requer apenas alteração do driver |
-| Base de dados (testes) | H2 in-memory via perfil `test` — isolamento completo |
+| Base de dados (testes) | PostgreSQL 15 via Testcontainers (Docker) — motor idêntico ao de produção |
 | Empacotamento | Spring Boot fat JAR (`./gradlew bootJar`) — executável em qualquer JVM 17+ |
 
 ### 8.2 Installability
 
 - **Sem Dockerfile** incluído no repositório — o deployment requer configuração manual do ambiente Java
 - Configuração de base de dados e SMTP por `application.properties` — valores sensíveis não estão externalizados via variáveis de ambiente de forma explícita no código analisado
-- **CORS hardcoded** para `localhost:5173` — requer recompilação para alterar a origem em produção
+- **CORS externalizado** via `@Value("${cors.allowed-origin:http://localhost:5173}")` — a origem pode ser alterada por variável de ambiente sem recompilação
 
 ### 8.3 Replaceability
 
@@ -257,19 +258,18 @@ Cada camada tem responsabilidade única. Os controllers não contêm lógica de 
 
 | Característica | Nível | Nota principal |
 |---|---|---|
-| Functional Suitability | **Bom** | Todos os 14 RFs implementados e testados; 173/173 testes passam |
+| Functional Suitability | **Bom** | Todos os 14 RFs implementados e testados; 173/173 testes backend passam |
 | Performance Efficiency | **Adequado** | Arquitectura stateless favorável; padrão N+1 em relatório de performance |
-| Compatibility | **Adequado** | REST/JSON + Supabase JWT; CORS hardcoded é a principal limitação |
+| Compatibility | **Bom** | REST/JSON + Supabase JWT; CORS externalizado para variável de ambiente |
 | Usability | **Fora de âmbito** | API REST com nomenclatura consistente; sem documentação OpenAPI |
 | Reliability | **Adequado** | Validação defensiva correcta; sem retry para falhas de email |
-| Security | **Adequado** | RBAC completo com 3 roles; ausência de verificação de assinatura JWT é limitação significativa |
-| Maintainability | **Bom** | 3 camadas bem separadas; 173 testes; JaCoCo integrado no build |
-| Portability | **Adequado** | Fat JAR portável; CORS e configuração não externalizados por variável de ambiente |
+| Security | **Bom** | RBAC completo com 3 roles; verificação de assinatura JWT ES256 via JWKS implementada |
+| Maintainability | **Bom** | 3 camadas bem separadas; 173 testes backend + 48 E2E Playwright; JaCoCo integrado no build |
+| Portability | **Adequado** | Fat JAR portável; configuração de BD e SMTP não totalmente externalizada |
 
 ### Principais riscos a mitigar antes de produção
 
-1. **Verificação da assinatura JWT** — implementar validação criptográfica do token Supabase (chave pública JWKS) em `JwtAuthFilter`
-2. **CORS parametrizado** — externalizar a origem permitida para variável de ambiente
-3. **Logging estruturado** — substituir `System.out.println` por SLF4J/Logback; remover dados pessoais dos logs de debug
-4. **Dockerfile** — containerizar a aplicação para deployment consistente e reproduzível
-5. **Paginação** nos endpoints de listagem com potencial crescimento de dados (`/api/quotas/todas`, `/api/atletas`)
+1. **Dockerfile** — containerizar a aplicação para deployment consistente e reproduzível
+2. **Paginação** nos endpoints de listagem com potencial crescimento de dados (`/api/quotas/todas`, `/api/atletas`)
+
+> CORS parametrizado: ✅ resolvido (externalizado para `cors.allowed-origin` com `@Value` e valor por defeito).
