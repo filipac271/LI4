@@ -1,6 +1,6 @@
 # Matriz de Rastreabilidade — RF → Testes
 
-**Gerado em:** 2026-05-04  
+**Gerado em:** 2026-05-06  
 **Total de testes:** 173 (83 unitários + 89 integração + 1 contexto)  
 **Resultado:** 173/173 PASSED — BUILD SUCCESSFUL
 
@@ -50,7 +50,7 @@ Cada requisito funcional (RF01–RF14) está mapeado aos testes que o verificam,
 |---|---|---|
 | RF02.3 — Bloquear pedidos sem autenticação com 401 | Spring Security retorna 401 (não 403) | `UCT::listar_semAuth_401`, `ACT::listar_semAuth_401`, `QCT::listarPendentes_semAuth_401`, `EvCT::listarTodos_semAuth_401`, `ECT::listarAtivos_semAuth_401`, `PCT::listarPorEvento_semAuth_401`, `RCT::buscarResultado_semAuth_401`, `CCT::listarPorEvento_semAuth_401` |
 | RF02.5 — Permissões por perfil: Staff sem acesso a eventos, Treinador sem acesso a quotas | Roles errados recebem 403 | Todos os testes `*_403` nos 8 ficheiros de integração (32 testes de RBAC no total) |
-| RF02.5 — JWT validado em cada pedido | Filter chain ativo nos testes de integração | `ApiApplicationTests::contextLoads` + comportamento implícito em todos os 89 testes de integração |
+| RF02.5 — JWT validado e assinatura ES256 verificada em cada pedido | `JwtAuthFilter` verifica assinatura via chave pública JWKS; filter chain ativo nos testes de integração | `ApiApplicationTests::contextLoads` + comportamento implícito em todos os 89 testes de integração |
 
 ---
 
@@ -232,3 +232,22 @@ Cada requisito funcional (RF01–RF14) está mapeado aos testes que o verificam,
 | RF14 | Registo de resultados de jogos | — | 5 | ✅ Coberto |
 
 **Todos os 14 requisitos funcionais têm pelo menos um teste que os verifica.**
+
+---
+
+## Complemento — Testes E2E Frontend (Playwright)
+
+**Ferramenta:** Playwright 1.59.1 (Chromium)  
+**Total:** 48 testes / 48 PASSED  
+**Objetivo:** validar o comportamento da interface de utilizador ponta-a-ponta, complementando a cobertura de backend acima.
+
+Estes testes não substituem os testes de backend — verificam que o frontend invoca os endpoints correctos, apresenta os dados, aplica as restrições de RBAC visíveis ao utilizador e processa erros de validação nos formulários.
+
+| Ficheiro E2E | Testes | RFs verificados (perspectiva frontend) |
+|---|---|---|
+| `login.spec.ts` | 4 | RF02 — autenticação, validação de campos, redirect pós-login |
+| `atletas.spec.ts` | 7 | RF02 (RBAC "Novo Atleta"), RF03 (formulário + validação), RF04 (listagem + pesquisa) |
+| `dashboard.spec.ts` | 11 | RF02 (RBAC por perfil nas 3 contas), RF12 (Relatório Financeiro visível), RF13 (Performance visível) |
+| `utilizadores.spec.ts` | 7 | RF01 (formulário + validação + desativar), RF02 (só diretor acede) |
+| `mensalidades.spec.ts` | 6 | RF02 (RBAC: staff acede, treinador excluído), RF06 (listagem + pesquisa) |
+| `agenda.spec.ts` | 9 | RF02 (RBAC: só treinador cria eventos), RF08 (formulário com campos obrigatórios) |

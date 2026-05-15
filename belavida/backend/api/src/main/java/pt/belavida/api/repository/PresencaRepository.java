@@ -18,4 +18,6 @@ public interface PresencaRepository extends JpaRepository<Presenca, UUID> {
     List<Presenca> findByAtletaAndEstado(Atleta atleta, String estado);
 
     boolean existsByEventoAndAtleta(Evento evento, Atleta atleta);
+
+    java.util.Optional<Presenca> findByEventoAndAtleta(Evento evento, Atleta atleta);
 }

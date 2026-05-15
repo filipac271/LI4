@@ -2,6 +2,7 @@ package pt.belavida.api.service;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
@@ -75,6 +76,7 @@ public class UtilizadorService {
         }
     }
 
+    @Transactional
     public Utilizador desativar(UUID id) {
         Utilizador u = utilizadorRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Utilizador não encontrado."));

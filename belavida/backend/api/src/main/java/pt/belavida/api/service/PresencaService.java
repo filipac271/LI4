@@ -1,6 +1,7 @@
 package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Atleta;
 import pt.belavida.api.model.Evento;
 import pt.belavida.api.model.Presenca;
@@ -41,7 +42,7 @@ public class PresencaService {
         return presencaRepository.findByAtleta(atleta);
     }
 
-    // Registar presenças em lote para um evento
+    @Transactional
     public void registarEmLote(UUID eventoId, List<Map<String, String>> registos) {
         Evento evento = eventoRepository.findById(eventoId)
             .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
@@ -58,21 +59,14 @@ public class PresencaService {
             Atleta atleta = atletaRepository.findById(atletaId)
                 .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
 
-            Presenca presenca;
-
-            // Se já existe, atualiza; se não existe, cria
-            if (presencaRepository.existsByEventoAndAtleta(evento, atleta)) {
-                presenca = presencaRepository.findByEvento(evento)
-                    .stream()
-                    .filter(p -> p.getAtleta().getId().equals(atletaId))
-                    .findFirst()
-                    .orElseThrow();
-            } else {
-                presenca = new Presenca();
-                presenca.setEvento(evento);
-                presenca.setAtleta(atleta);
-                presenca.setCriadoEm(LocalDate.now());
-            }
+            Presenca presenca = presencaRepository.findByEventoAndAtleta(evento, atleta)
+                .orElseGet(() -> {
+                    Presenca nova = new Presenca();
+                    nova.setEvento(evento);
+                    nova.setAtleta(atleta);
+                    nova.setCriadoEm(LocalDate.now());
+                    return nova;
+                });
 
             presenca.setEstado(estado);
             presenca.setJustificacao(justificacao);

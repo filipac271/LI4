@@ -77,6 +77,9 @@ public class QuotaController {
     // GET /api/relatorio/mensal/{periodo} → gerar relatório mensal em PDF
     @GetMapping("/relatorio/mensal/{periodo}")
     public ResponseEntity<?> gerarRelatorioMensal(@PathVariable String periodo) {
+        if (!periodo.matches("\\d{4}-\\d{2}")) {
+            return ResponseEntity.badRequest().body("Período inválido. Use o formato AAAA-MM.");
+        }
         try {
             byte[] pdf = quotaService.gerarRelatorioMensal(periodo);
             return ResponseEntity.ok()

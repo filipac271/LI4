@@ -1,6 +1,7 @@
 package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Evento;
 import pt.belavida.api.model.Resultado;
 import pt.belavida.api.model.SetJogo;
@@ -27,7 +28,7 @@ public class ResultadoService {
         this.eventoRepository = eventoRepository;
     }
 
-    // Buscar resultado de um jogo
+    @Transactional(readOnly = true)
     public Resultado buscarPorEvento(UUID eventoId) {
       Evento evento = eventoRepository.findById(eventoId)
           .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
@@ -39,7 +40,7 @@ public class ResultadoService {
       }).orElse(null);
   }
 
-    // Gravar ou atualizar resultado
+    @Transactional
     public Resultado gravarResultado(UUID eventoId, int setsBelavida, int setsAdversario,
               List<Map<String, Integer>> sets) {
         Evento evento = eventoRepository.findById(eventoId)
@@ -65,14 +66,15 @@ public class ResultadoService {
 
         List<SetJogo> novosSets = new java.util.ArrayList<>();
         for (int i = 0; i < sets.size(); i++) {
-        Map<String, Integer> setData = sets.get(i);
-        SetJogo setJogo = new SetJogo();
-        setJogo.setResultado(resultadoGravado);
-        setJogo.setNumeroSet(i + 1);
-        setJogo.setPontosBelavida(setData.get("belavida"));
-        setJogo.setPontosAdversario(setData.get("adversario"));
-        novosSets.add(setJogoRepository.save(setJogo));
+            Map<String, Integer> setData = sets.get(i);
+            SetJogo setJogo = new SetJogo();
+            setJogo.setResultado(resultadoGravado);
+            setJogo.setNumeroSet(i + 1);
+            setJogo.setPontosBelavida(setData.get("belavida"));
+            setJogo.setPontosAdversario(setData.get("adversario"));
+            novosSets.add(setJogo);
         }
+        novosSets = setJogoRepository.saveAll(novosSets);
 
         // Carregar os sets no resultado antes de devolver
         resultadoGravado.setSets(novosSets);

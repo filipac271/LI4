@@ -98,7 +98,7 @@ class QuotaServiceTest {
 
         assertThat(q1.getEstado()).isEqualTo("atraso");
         assertThat(q2.getEstado()).isEqualTo("atraso");
-        verify(quotaRepository, times(2)).save(any(Quota.class));
+        verify(quotaRepository).saveAll(any());
     }
 
     @Test

@@ -1,6 +1,7 @@
 package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Atleta;
 import pt.belavida.api.model.Escalao;
 import pt.belavida.api.model.Evento;
@@ -45,6 +46,7 @@ public class AtletaService {
         return atletaRepository.findByAtivoAndEscalao(true, evento.getEscalao());
     }
 
+    @Transactional
     public Atleta registar(Atleta atleta) {
         if (atletaRepository.existsByNif(atleta.getNif())) {
             throw new IllegalArgumentException("Já existe um atleta com este NIF.");
@@ -75,6 +77,7 @@ public class AtletaService {
         return novoAtleta;
     }
 
+    @Transactional
     public Atleta atualizar(UUID id, Atleta dadosNovos) {
         Atleta atleta = atletaRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
@@ -99,6 +102,7 @@ public class AtletaService {
             .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
     }
 
+    @Transactional
     public void desativar(UUID id) {
         Atleta atleta = atletaRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
