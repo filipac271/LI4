@@ -1,6 +1,7 @@
 package pt.belavida.api.model;
 
 import jakarta.persistence.*;
+import pt.belavida.api.BusinessConstants;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -22,10 +23,11 @@ public class Quota {
     private String periodo;
 
     @Column(nullable = false)
-    private Double valor = 20.0;
+    private Double valor = BusinessConstants.QUOTA_VALOR_PADRAO;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String estado = "pendente";
+    private EstadoQuota estado = EstadoQuota.pendente;
 
     @Column(name = "data_pagamento")
     private LocalDate dataPagamento;
@@ -49,8 +51,8 @@ public class Quota {
     public Double getValor() { return valor; }
     public void setValor(Double valor) { this.valor = valor; }
 
-    public String getEstado() { return estado; }
-    public void setEstado(String estado) { this.estado = estado; }
+    public EstadoQuota getEstado() { return estado; }
+    public void setEstado(EstadoQuota estado) { this.estado = estado; }
 
     public LocalDate getDataPagamento() { return dataPagamento; }
     public void setDataPagamento(LocalDate dataPagamento) { this.dataPagamento = dataPagamento; }

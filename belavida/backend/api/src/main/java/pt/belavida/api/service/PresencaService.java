@@ -3,6 +3,7 @@ package pt.belavida.api.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Atleta;
+import pt.belavida.api.model.EstadoPresenca;
 import pt.belavida.api.model.Evento;
 import pt.belavida.api.model.Presenca;
 import pt.belavida.api.repository.AtletaRepository;
@@ -53,7 +54,13 @@ public class PresencaService {
 
         for (Map<String, String> registo : registos) {
             UUID atletaId = UUID.fromString(registo.get("atletaId"));
-            String estado = registo.get("estado");
+            String estadoStr = registo.get("estado");
+            EstadoPresenca estado;
+            try {
+                estado = EstadoPresenca.valueOf(estadoStr);
+            } catch (IllegalArgumentException | NullPointerException e) {
+                throw new IllegalArgumentException("Estado inválido: '" + estadoStr + "'. Use 'presente' ou 'falta'.");
+            }
             String justificacao = registo.get("justificacao");
 
             Atleta atleta = atletaRepository.findById(atletaId)
@@ -83,7 +90,7 @@ public class PresencaService {
         if (todas.isEmpty()) return 0.0;
 
         long presentes = todas.stream()
-            .filter(p -> p.getEstado().equals("presente"))
+            .filter(p -> p.getEstado() == EstadoPresenca.presente)
             .count();
 
         return (double) presentes / todas.size() * 100;

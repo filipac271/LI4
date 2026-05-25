@@ -11,6 +11,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import pt.belavida.api.model.Evento;
+import pt.belavida.api.model.TipoEvento;
 import pt.belavida.api.service.EmailService;
 import pt.belavida.api.service.EventoService;
 
@@ -46,7 +47,7 @@ class EventoControllerTest {
     @WithMockUser(roles = "STAFF")
     @DisplayName("GET /api/eventos — STAFF devolve 200")
     void listarTodos_comStaff_200() throws Exception {
-        Evento e = new Evento(); e.setId(UUID.randomUUID()); e.setTipo("treino");
+        Evento e = new Evento(); e.setId(UUID.randomUUID()); e.setTipo(TipoEvento.treino);
         when(eventoService.listarTodos()).thenReturn(List.of(e));
 
         mockMvc.perform(get("/api/eventos"))
@@ -99,7 +100,7 @@ class EventoControllerTest {
     @WithMockUser(roles = "TREINADOR")
     @DisplayName("POST /api/eventos — TREINADOR com dados válidos devolve 201")
     void criar_comTreinador_201() throws Exception {
-        Evento novo = new Evento(); novo.setId(UUID.randomUUID()); novo.setTipo("treino");
+        Evento novo = new Evento(); novo.setId(UUID.randomUUID()); novo.setTipo(TipoEvento.treino);
         when(eventoService.criar(any())).thenReturn(novo);
 
         mockMvc.perform(post("/api/eventos")
@@ -143,7 +144,7 @@ class EventoControllerTest {
 
         mockMvc.perform(put("/api/eventos/{id}", UUID.randomUUID())
             .contentType(MediaType.APPLICATION_JSON)
-            .content("{\"local\":\"Novo Local\",\"data\":\"2026-06-01\",\"hora\":\"18:00\"}"))
+            .content("{\"tipo\":\"treino\",\"local\":\"Novo Local\",\"data\":\"2026-06-01\",\"hora\":\"18:00\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.local").value("Novo Local"));
     }

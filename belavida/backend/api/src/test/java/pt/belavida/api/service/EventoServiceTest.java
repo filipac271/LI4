@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pt.belavida.api.model.Escalao;
 import pt.belavida.api.model.Evento;
+import pt.belavida.api.model.TipoEvento;
 import pt.belavida.api.repository.EscalaoRepository;
 import pt.belavida.api.repository.EventoRepository;
 
@@ -48,7 +49,7 @@ class EventoServiceTest {
 
         eventoFixture = new Evento();
         eventoFixture.setId(eventoId);
-        eventoFixture.setTipo("treino");
+        eventoFixture.setTipo(TipoEvento.treino);
         eventoFixture.setData(LocalDate.now().plusDays(7));
         eventoFixture.setHora(LocalTime.of(18, 0));
         eventoFixture.setLocal("Pavilhão A");
@@ -87,12 +88,12 @@ class EventoServiceTest {
     @Test
     @DisplayName("listarPorTipo — filtra eventos pelo tipo")
     void listarPorTipo_devolveFiltrado() {
-        when(eventoRepository.findByTipo("treino")).thenReturn(List.of(eventoFixture));
+        when(eventoRepository.findByTipo(TipoEvento.treino)).thenReturn(List.of(eventoFixture));
 
-        List<Evento> resultado = eventoService.listarPorTipo("treino");
+        List<Evento> resultado = eventoService.listarPorTipo(TipoEvento.treino);
 
         assertThat(resultado).hasSize(1);
-        assertThat(resultado.get(0).getTipo()).isEqualTo("treino");
+        assertThat(resultado.get(0).getTipo()).isEqualTo(TipoEvento.treino);
     }
 
     // ------------------------------------------------------------------ criar
@@ -113,13 +114,13 @@ class EventoServiceTest {
     @Test
     @DisplayName("criar — cria evento válido do tipo jogo")
     void criar_eventoJogo_valido_cria() {
-        eventoFixture.setTipo("jogo");
+        eventoFixture.setTipo(TipoEvento.jogo);
         when(escalaoRepository.findById(escalaoId)).thenReturn(Optional.of(escalaoFixture));
         when(eventoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         Evento resultado = eventoService.criar(eventoFixture);
 
-        assertThat(resultado.getTipo()).isEqualTo("jogo");
+        assertThat(resultado.getTipo()).isEqualTo(TipoEvento.jogo);
     }
 
     @Test
@@ -137,7 +138,7 @@ class EventoServiceTest {
     @Test
     @DisplayName("criar — lança exceção quando tipo é inválido")
     void criar_tipoInvalido_lancaExcecao() {
-        eventoFixture.setTipo("festa");
+        eventoFixture.setTipo(null);
 
         assertThatThrownBy(() -> eventoService.criar(eventoFixture))
             .isInstanceOf(IllegalArgumentException.class)

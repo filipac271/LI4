@@ -1,11 +1,14 @@
 package pt.belavida.api.service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+import pt.belavida.api.model.PerfilUtilizador;
 import pt.belavida.api.model.Utilizador;
 import pt.belavida.api.repository.UtilizadorRepository;
 
@@ -16,6 +19,8 @@ import java.util.UUID;
 
 @Service
 public class UtilizadorService {
+
+    private static final Logger log = LoggerFactory.getLogger(UtilizadorService.class);
 
     @Value("${supabase.url}")
     private String supabaseUrl;
@@ -38,7 +43,13 @@ public class UtilizadorService {
         if (utilizadorRepository.existsByEmail(email)) {
             throw new IllegalArgumentException("Já existe um utilizador com este e-mail.");
         }
-        if (!perfil.equals("staff") && !perfil.equals("treinador")) {
+        PerfilUtilizador perfilEnum;
+        try {
+            perfilEnum = PerfilUtilizador.valueOf(perfil);
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new IllegalArgumentException("Perfil inválido. Use 'staff' ou 'treinador'.");
+        }
+        if (perfilEnum == PerfilUtilizador.diretor) {
             throw new IllegalArgumentException("Perfil inválido. Use 'staff' ou 'treinador'.");
         }
 
@@ -66,13 +77,17 @@ public class UtilizadorService {
             utilizador.setId(UUID.fromString(userId));
             utilizador.setNome(nome);
             utilizador.setEmail(email);
-            utilizador.setPerfil(perfil);
+            utilizador.setPerfil(perfilEnum);
             utilizador.setAtivo(true);
 
             return utilizadorRepository.save(utilizador);
 
         } catch (HttpClientErrorException e) {
-            throw new IllegalArgumentException("Erro ao criar conta no Supabase: " + e.getResponseBodyAsString());
+            log.warn("Erro ao criar conta no Supabase (status {}): {}", e.getStatusCode(), e.getResponseBodyAsString());
+            if (e.getStatusCode().value() == 422) {
+                throw new IllegalArgumentException("O e-mail já está registado no sistema de autenticação.");
+            }
+            throw new IllegalArgumentException("Não foi possível criar a conta. Tente novamente.");
         }
     }
 

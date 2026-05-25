@@ -10,6 +10,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import pt.belavida.api.model.Atleta;
 import pt.belavida.api.model.Convocatoria;
 import pt.belavida.api.model.Evento;
+import pt.belavida.api.model.TipoEvento;
 import pt.belavida.api.repository.AtletaRepository;
 import pt.belavida.api.repository.ConvocatoriaRepository;
 import pt.belavida.api.repository.EventoRepository;
@@ -48,7 +49,7 @@ class ConvocatoriaServiceTest {
 
         jogoFixture = new Evento();
         jogoFixture.setId(eventoId);
-        jogoFixture.setTipo("jogo");
+        jogoFixture.setTipo(TipoEvento.jogo);
         jogoFixture.setData(LocalDate.of(2026, 5, 10));
         jogoFixture.setHora(LocalTime.of(15, 0));
         jogoFixture.setLocal("Pavilhão Municipal");
@@ -142,7 +143,7 @@ class ConvocatoriaServiceTest {
     @Test
     @DisplayName("registarEmLote — lança exceção quando evento não é jogo")
     void registarEmLote_eventoNaoJogo_lancaExcecao() {
-        jogoFixture.setTipo("treino");
+        jogoFixture.setTipo(TipoEvento.treino);
         when(eventoRepository.findById(eventoId)).thenReturn(Optional.of(jogoFixture));
 
         assertThatThrownBy(() -> convocatoriaService.registarEmLote(eventoId, List.of(atletaId)))

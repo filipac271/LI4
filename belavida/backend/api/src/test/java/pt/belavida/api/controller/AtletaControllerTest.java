@@ -113,7 +113,7 @@ class AtletaControllerTest {
 
         mockMvc.perform(post("/api/atletas")
             .contentType(MediaType.APPLICATION_JSON)
-            .content("{\"nome\":\"Bruno\",\"nif\":\"111111111\",\"cc\":\"11111111\"}"))
+            .content("{\"nome\":\"Bruno\",\"nif\":\"111111111\",\"cc\":\"11111111\",\"email\":\"bruno@test.pt\",\"contactoEmergencia\":\"912000000\",\"dataNascimento\":\"2005-01-01\"}"))
             .andExpect(status().isCreated())
             .andExpect(jsonPath("$.nome").value("Bruno"));
     }
@@ -152,7 +152,7 @@ class AtletaControllerTest {
 
         mockMvc.perform(put("/api/atletas/{id}", UUID.randomUUID())
             .contentType(MediaType.APPLICATION_JSON)
-            .content("{\"nome\":\"Novo Nome\"}"))
+            .content("{\"nome\":\"Novo Nome\",\"nif\":\"111111111\",\"cc\":\"11111111\",\"email\":\"novo@test.pt\",\"contactoEmergencia\":\"912000000\",\"dataNascimento\":\"2005-01-01\"}"))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.nome").value("Novo Nome"));
     }

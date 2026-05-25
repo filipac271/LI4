@@ -21,7 +21,7 @@ O sistema foi concebido e implementado ao longo de quatro etapas sequenciais, co
 
 A solução final é uma aplicação web com frontend em React e backend em Spring Boot, ligada a uma base de dados PostgreSQL alojada na plataforma Supabase. O sistema cobre três domínios funcionais: gestão de atletas, controlo financeiro de mensalidades e organização do calendário desportivo, com autenticação baseada em JWT e controlo de acesso por perfis (Direção, Staff Administrativo e Treinador).
 
-O sistema encontra-se operacional, com os requisitos funcionais nucleares implementados e validados por testes unitários, de integração e de aceitação, atingindo uma cobertura de código superior a 80% nos módulos críticos.
+O sistema encontra-se operacional, com os requisitos funcionais nucleares implementados e validados por testes unitários, de integração e de aceitação, atingindo 100% de cobertura de instruções nos serviços centrais e 74% de cobertura de métodos a nível global.
 
 \
 
@@ -72,29 +72,6 @@ O sistema encontra-se operacional, com os requisitos funcionais nucleares implem
 
 = Conceção e Engenharia de Requisitos Assistida por LLM
 
-== APAGAR DEPOIS 
-Etapa 1 — Conceção e Engenharia de Requisitos Assistida por LLM. Nesta etapa pretende-se definir
-claramente o problema e o domínio de aplicação do sistema, introduzir os LLM como agentes de apoio
-cognitivo ao processo de Engenharia de Requisitos e produzir a documentação formal de requisitos
-necessária, de forma estruturada e alinhada com as normas reconhecidas, para servir como base as
-etapas seguintes do projeto.
-
-
-- Tarefas: 
-  
-  - Definição do domínio do sistema, - 
-  - identificação de stakeholders, - 
-  - análise de contexto e restrições - 
-  - eliciação de requisitos - 
-  - geração de user stories - 
-  - refinamento de requisitos ambíguos - 
-  - simulação de entrevistas com stakeholders - 
-  - requisitos funcionais e não funcionais -
-  - especificação do software (SRS – IEEE 830/29148)
-  - casos de uso e diagramas UML.
-    - modelo de domínio
-    - use cases
-    - outros a decidir
 
 // Definição da função para a caixa de prompt
 #let prompt-box(body) = {
@@ -116,12 +93,6 @@ etapas seguintes do projeto.
     #text(size: 10pt, style: "italic")[#body]
   ]
 }
-
-// EXEMPLO DE UTILIZAÇÃO NO TEU RELATÓRIO:
-#prompt-box[
-  Atua como um arquiteto de software. Descreve a arquitetura do sistema X 
-  utilizando o padrão MVC, detalhando as responsabilidades de cada componente.
-]
 
 == Definição do domínio do sistema  
 
@@ -311,8 +282,15 @@ O presente cronograma, representado sob a forma de diagrama de Gantt, foi elabor
 
 Cada etapa encontra-se subdividida em tarefas específicas, às quais foram atribuídas datas de início e fim, permitindo uma gestão temporal mais rigorosa.
 
-#image("../gantt1-semdatas.png")
-#image("../gantt2-semdatas.png")
+#figure(
+  image("../gantt1-semdatas.png", width: 100%),
+  caption: [Diagrama de Gantt — Fase 1 e Fase 2]
+)
+
+#figure(
+  image("../gantt2-semdatas.png", width: 100%),
+  caption: [Diagrama de Gantt — Fase 3 e Fase 4]
+)
 
 
 #prompt-box[
@@ -622,8 +600,21 @@ equipa de forma fidedigna. \
 _Critérios de Aceitação:_
 + O sistema deve apresentar uma listagem dos atletas com a respetiva percentagem 
   de presenças em treinos.
-+ O sistema deve mostrar o número total de jogos para os quais cada atleta foi 
++ O sistema deve mostrar o número total de jogos para os quais cada atleta foi
   convocado na época atual.
+
+==== Treinador (Registo de Resultados)
+
+*US14 - Registar Resultado de Jogo* \
+_Descrição:_ Como Treinador, quero registar o resultado final e o detalhe de sets
+de um jogo oficial, para que o histórico competitivo da equipa fique centralizado
+e disponível para análise futura. \
+_Critérios de Aceitação:_
++ O sistema deve permitir registar os sets ganhos pela BelaVida e pelo adversário
+  para um evento do tipo "Jogo".
++ O sistema deve validar que o resultado é consistente com as regras do voleibol
+  (mínimo de 3 sets disputados).
++ Cada jogo só pode ter um resultado registado; o sistema deve impedir duplicação.
 
 === Análise de documentos
 
@@ -775,8 +766,6 @@ A base de qualquer sistema interno seguro começa no controlo de quem lhe acede.
   #text(style: "normal")[Em relação ao texto mantivemos o mesmo sem ser preciso nenhuma alteração. Já em relação aos requisitos, estes foram apresentados em lista e foram questionados antes de serem colocados no relatório. As questões e exclarecimentos de duvidas feitas podem ser vistos a seguir.]
 ]
 
-*Adicionar data e analista*
-
 #figure(
   caption: [RF01 - Gestão de Contas de Utilizadores],
   table(
@@ -875,7 +864,7 @@ De forma a evitar erros de informação desatualizada, o sistema assegura a poss
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if col == 0 { luma(240) } else { white },
     [*Requisito de utilizador:*], [O *Staff Administrativo* é capaz de consultar e editar os dados de um atleta.],
-    [*Fonte:*], [Staff Administrativo (US02 - Refinamento)],
+    [*Fonte:*], [Staff Administrativo (US03)],
     [*Área do sistema:*], [Gestão de Atletas],
     [*Requisitos de sistema:*], [
       + Listagem geral com pesquisa rápida (Nome/NIF).
@@ -937,66 +926,109 @@ Com os dados digitalizados, a gestão financeira foca-se no controlo de mensalid
   #text(style: "normal")[A formulação inicial dos requisitos apresentou falhas e incompletude que exigiram múltiplas afinações. Foi também inquerido ao sistema a melhor forma de notificar os atletas sendo posteriormente discutido as diferenças entre notificação por email e notificação por SMS. Como notificação por SMS é um serviço pago, optamos por notificar os atletas apenas quando necessário por email.]
 ]
 
-Para o Treinador, o sistema centraliza o agendamento de eventos, permitindo a automação de treinos recorrentes para maximizar a eficiência.
+Com os atletas e pagamentos geridos, o sistema necessita de uma estrutura de categorias competitivas que organiza toda a operação desportiva: os escalões. Sem esta entidade, não é possível registar atletas, criar eventos nem elaborar convocatórias.
 
 #figure(
-  caption: [RF07 - Agendamento de Eventos e Recorrência],
+  caption: [RF07 - Gestão de Escalões],
   table(
     columns: (30%, 70%),
     align: (col, row) => if col == 0 { right } else { left },
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if col == 0 { luma(240) } else { white },
-    [*Requisito de utilizador:*], [O *Treinador* é capaz de agendar eventos e treinos recorrentes.],
-    [*Fonte:*], [Treinador Principal (US05)],
+    [*Requisito de utilizador:*], [O *Staff Administrativo* é capaz de criar e gerir os escalões competitivos do clube.],
+    [*Fonte:*], [Staff Administrativo (US01)],
+    [*Área do sistema:*], [Gestão de Escalões],
+    [*Requisitos de sistema:*], [
+      + Criação de um escalão com nome e descrição opcional.
+      + Edição do nome e descrição de um escalão existente.
+      + Listagem de todos os escalões ativos do clube.
+      + O sistema deve impedir a eliminação de um escalão ao qual estejam associados atletas ou eventos.
+    ],
+    [*Relevância para a aplicação:*], [Os escalões são a entidade estruturante de toda a operação desportiva: atletas, eventos, presenças e convocatórias estão todos associados a um escalão. Sem esta gestão, o sistema não consegue filtrar nem organizar a informação por categoria competitiva.]
+  )
+)
+
+Para o Treinador, o sistema centraliza o agendamento de eventos, permitindo a automação de treinos recorrentes para maximizar a eficiência.
+
+#figure(
+  caption: [RF08 - Agendamento de Eventos e Recorrência],
+  table(
+    columns: (30%, 70%),
+    align: (col, row) => if col == 0 { right } else { left },
+    stroke: (dash: "densely-dotted", thickness: 0.75pt),
+    fill: (col, row) => if col == 0 { luma(240) } else { white },
+    [*Requisito de utilizador:*], [O *Treinador* é capaz de agendar eventos desportivos e treinos recorrentes associados a um escalão.],
+    [*Fonte:*], [Treinador (US07)],
     [*Área do sistema:*], [Gestão Desportiva (Calendário)],
     [*Requisitos de sistema:*], [
       + Formulário com: Tipo (Treino/Jogo), Data, Hora, Escalão e Local.
+      + O sistema deve impedir a criação de um evento sem associar um escalão.
       + Configuração de periodicidade para treinos.
       + Geração automática de ocorrências e possibilidade de edição individual.
     ],
-    [*Relevância para a aplicação:*], [Reduz o esforço administrativo, planeando a rotina de treinos de uma só vez para toda a época.]
+    [*Relevância para a aplicação:*], [Reduz o esforço administrativo, planeando a rotina de treinos de uma só vez para toda a época, com toda a calendarização organizada por escalão.]
   )
 )
 
 Surge agora a necessidade de monitorizar a participação efetiva através do controlo sistemático das presenças após cada treino.
 
 #figure(
-  caption: [RF08 - Registo de Assiduidade],
+  caption: [RF09 - Registo de Assiduidade],
   table(
     columns: (30%, 70%),
     align: (col, row) => if col == 0 { right } else { left },
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if col == 0 { luma(240) } else { white },
-    [*Requisito de utilizador:*], [O *Treinador* é capaz de registar a assiduidade dos atletas.],
-    [*Fonte:*], [Treinador (US06)],
+    [*Requisito de utilizador:*], [O *Treinador* é capaz de registar a assiduidade dos atletas do escalão correspondente.],
+    [*Fonte:*], [Treinador (US08)],
     [*Área do sistema:*], [Gestão Desportiva (Assiduidade)],
     [*Requisitos de sistema:*], [
-      + Listagem automática de atletas ativos para o treino selecionado.
+      + O sistema deve apresentar apenas os atletas ativos do escalão associado ao evento de treino selecionado.
       + Registo expedito de "Presente" ou "Faltou".
       + Gravação no histórico individual do atleta.
     ],
-    [*Relevância para a aplicação:*], [Elimina o papel e cria a base de dados necessária para convocatórias baseadas no mérito.]
+    [*Relevância para a aplicação:*], [Elimina o papel e cria a base de dados necessária para convocatórias baseadas no mérito, organizada por escalão.]
   )
 )
 
-A assiduidade permite a tarefa mais crítica: a convocatória. O sistema facilita a escolha exibindo as faltas recentes e avisa os selecionados por e-mail.
+A assiduidade permite a tarefa mais crítica: a convocatória. O sistema facilita a escolha exibindo as faltas recentes dos atletas do escalão, filtrando apenas os elegíveis para o jogo em causa.
 
 #figure(
-  caption: [RF09 - Elaboração de Convocatórias e Notificação],
+  caption: [RF10 - Elaboração de Convocatórias],
   table(
     columns: (30%, 70%),
     align: (col, row) => if col == 0 { right } else { left },
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if col == 0 { luma(240) } else { white },
-    [*Requisito de utilizador:*], [O *Treinador* é capaz de elaborar uma convocatória baseada em dados.],
-    [*Fonte:*], [Treinador (US07)],
+    [*Requisito de utilizador:*], [O *Treinador* é capaz de elaborar uma convocatória baseada em dados de assiduidade.],
+    [*Fonte:*], [Treinador (US09)],
     [*Área do sistema:*], [Gestão Desportiva (Convocatórias)],
     [*Requisitos de sistema:*], [
-      + Exibição de faltas semanais junto ao nome dos atletas.
+      + O sistema deve exibir apenas os atletas ativos do escalão associado ao jogo.
+      + Exibição do número de faltas recentes junto ao nome de cada atleta.
       + Limite máximo de 14 atletas por convocatória.
-      + Envio automático de e-mail com detalhes do jogo aos convocados.
     ],
-    [*Relevância para a aplicação:*], [Garante transparência técnica e resolve a desorganização das comunicações informais.]
+    [*Relevância para a aplicação:*], [Garante transparência técnica e decisões baseadas no compromisso real de cada atleta, com listas filtradas por escalão.]
+  )
+)
+
+Uma vez fechada a convocatória, o sistema notifica automaticamente os atletas selecionados com os detalhes do jogo, eliminando a necessidade de comunicações informais.
+
+#figure(
+  caption: [RF11 - Notificação de Convocatória por E-mail],
+  table(
+    columns: (30%, 70%),
+    align: (col, row) => if col == 0 { right } else { left },
+    stroke: (dash: "densely-dotted", thickness: 0.75pt),
+    fill: (col, row) => if col == 0 { luma(240) } else { white },
+    [*Requisito de utilizador:*], [O *Treinador* é capaz de notificar os atletas convocados por e-mail.],
+    [*Fonte:*], [Treinador (US09 — critério de aceitação: notificação dos convocados por e-mail após fecho da convocatória)],
+    [*Área do sistema:*], [Gestão Desportiva (Convocatórias)],
+    [*Requisitos de sistema:*], [
+      + Envio automático de e-mail via SMTP com os detalhes do jogo (data, hora, local) a cada atleta convocado.
+      + O envio deve ser desencadeado após a confirmação da convocatória.
+    ],
+    [*Relevância para a aplicação:*], [Resolve a desorganização das comunicações informais (mensagens de grupo), centralizando e formalizando a notificação de convocatória.]
   )
 )
 #pagebreak()
@@ -1004,17 +1036,17 @@ A assiduidade permite a tarefa mais crítica: a convocatória. O sistema facilit
   O requisito sobre os jogos não está bem especificado. Já foi decidido que vamos 
   trabalhar com notificações por e-mail via SMTP. Atualiza o requisito 3 para 
   refletir isso. Para além disso, esqueceste-te de um requisito relacionado com 
-  treinos e assiduidade. Adiciona um requisito que permita ao treinador marcar 
-  presenças e faltas dos jogadores, baseado na User Story 5.
-  
+  treinos e assiduidade. Adiciona um requisito que permita ao treinador marcar
+  presenças e faltas dos jogadores, baseado na User Story 8.
+
   #v(10pt)
   #text(style: "normal", weight: "bold")[Análise e Evolução do Prompt:]
-  
-  #text(style: "normal")[A análise dos requisitos gerados pela IA revelou 
+
+  #text(style: "normal")[A análise dos requisitos gerados pela IA revelou
   imprecisões e omissões que exigiram intervenção humana em duas frentes:
-  - *Requisito em Falta:* O modelo omitiu completamente o registo de assiduidade 
-    nos treinos. Foi necessário identificar esta lacuna e solicitar explicitamente 
-    a criação de um requisito dedicado, ancorado na User Story 5, que responsabiliza 
+  - *Requisito em Falta:* O modelo omitiu completamente o registo de assiduidade
+    nos treinos. Foi necessário identificar esta lacuna e solicitar explicitamente
+    a criação de um requisito dedicado, ancorado na User Story 8 (US08), que responsabiliza
     o treinador pelo controlo de presenças e faltas.
   - *Imprecisão no Canal de Notificação:* O requisito de convocatória estava 
     subespeficado, sem definir o meio de comunicação. O prompt corrigiu esta 
@@ -1022,25 +1054,67 @@ A assiduidade permite a tarefa mais crítica: a convocatória. O sistema facilit
     descartando alternativas como SMS devido aos custos de APIs pagas.]
 ]
 
-Por fim, os dados alimentam a visão estratégica da Direção através de relatórios de monitorização.
+Por fim, os dados alimentam a visão estratégica da Direção através de dois relatórios de monitorização distintos: um financeiro e um de performance desportiva.
 
 #figure(
-  caption: [RF10 - Relatórios e Monitorização (Dashboard)],
+  caption: [RF12 - Relatório Financeiro de Quotas],
   table(
     columns: (30%, 70%),
     align: (col, row) => if col == 0 { right } else { left },
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if col == 0 { luma(240) } else { white },
-    [*Requisito de utilizador:*], [A *Direção* é capaz de consultar o estado financeiro e de performance do clube.],
-    [*Fonte:*], [Oliver Faísca (Simulação 3)],
+    [*Requisito de utilizador:*], [A *Direção* é capaz de consultar o estado financeiro mensal do clube.],
+    [*Fonte:*], [Oliver Faísca (US12)],
     [*Área do sistema:*], [Relatórios e Monitorização],
     [*Requisitos de sistema:*], [
-      + _Dashboard_ com Relatório Financeiro mensal (pagos vs. pendentes).
-      + Relatório de Performance (percentagem de presenças e total de convocações).
+      + O sistema deve apresentar o número total de atletas com quotas pagas e pendentes no mês atual.
+      + O sistema deve listar os atletas em incumprimento de forma destacada.
     ],
-    [*Relevância para a aplicação:*], [Permite decisões baseadas em dados concretos sobre a sustentabilidade e compromisso da equipa.]
+    [*Relevância para a aplicação:*], [Permite à Direção monitorizar a sustentabilidade financeira do clube sem depender de verificações manuais.]
   )
 )
+
+Com a saúde financeira acompanhada, a Direção necessita igualmente de avaliar o compromisso desportivo da equipa através dos dados de assiduidade e convocatórias.
+
+#figure(
+  caption: [RF13 - Relatório de Performance e Assiduidade],
+  table(
+    columns: (30%, 70%),
+    align: (col, row) => if col == 0 { right } else { left },
+    stroke: (dash: "densely-dotted", thickness: 0.75pt),
+    fill: (col, row) => if col == 0 { luma(240) } else { white },
+    [*Requisito de utilizador:*], [A *Direção* é capaz de consultar o índice de assiduidade e o histórico de convocatórias dos atletas.],
+    [*Fonte:*], [Oliver Faísca (US13)],
+    [*Área do sistema:*], [Relatórios e Monitorização],
+    [*Requisitos de sistema:*], [
+      + O sistema deve apresentar a percentagem de presenças em treinos por atleta.
+      + O sistema deve apresentar o número total de jogos para os quais cada atleta foi convocado na época atual.
+    ],
+    [*Relevância para a aplicação:*], [Permite avaliar o nível de compromisso da equipa de forma fidedigna, com base em dados objetivos.]
+  )
+)
+
+Complementando a gestão de eventos, o sistema deve permitir ao Treinador registar o resultado oficial de cada jogo disputado, preservando o histórico competitivo da equipa.
+
+#figure(
+  caption: [RF14 - Registo de Resultados de Jogos],
+  table(
+    columns: (30%, 70%),
+    align: (col, row) => if col == 0 { right } else { left },
+    stroke: (dash: "densely-dotted", thickness: 0.75pt),
+    fill: (col, row) => if col == 0 { luma(240) } else { white },
+    [*Requisito de utilizador:*], [O *Treinador* é capaz de registar o resultado final e o detalhe de sets de um jogo oficial.],
+    [*Fonte:*], [Treinador (US14)],
+    [*Área do sistema:*], [Gestão Desportiva (Resultados)],
+    [*Requisitos de sistema:*], [
+      + O sistema deve permitir registar os sets ganhos pela BelaVida e pelo adversário para um evento do tipo "Jogo".
+      + O sistema deve validar que o resultado é consistente com as regras do voleibol (mínimo de 3 sets disputados).
+      + Cada jogo só pode ter um resultado registado; o sistema deve impedir duplicação.
+    ],
+    [*Relevância para a aplicação:*], [Centraliza o histórico competitivo da equipa, eliminando registos dispersos e permitindo análises de desempenho futuras.]
+  )
+)
+
 === Requisitos Não Funcionais
 
 
@@ -1322,13 +1396,13 @@ subsistemas em que estes atuam.
 
 A identificação e separação rigorosa dos perfis de utilizador começa por uma
 generalização do ator abstrato "Funcionário". Deste, derivam os três perfis reais
-("Administrador", "Staff Administrativo" e "Treinador"). Esta definição visual
+("Diretor", "Staff Administrativo" e "Treinador"). Esta definição visual
 reflete diretamente o modelo de Controlo de Acessos (RBAC), assegurando que cada
 ator interage exclusivamente com as áreas pertinentes à sua função.
 
 Para evitar um mapeamento monolítico e confuso na visão geral do sistema, as
 interações foram agrupadas em grandes áreas de atuação:
-  + Administração do Sistema: Onde o Administrador opera, ramificando-se na
+  + Administração do Sistema: Onde o Diretor opera, ramificando-se na
     "Gestão de Utilizadores" (controlo de acessos) e na "Gestão Administrativa"
     (Dashboards e relatórios estratégicos).
   + Operações e Tesouraria: Entregue ao Staff Administrativo, dividido na
@@ -1349,7 +1423,7 @@ dos Casos de Uso individuais que os compõem.
   diagramas de casos de uso do sistema BelaVida e especifica cada caso de uso
   em tabela. Para cada caso de uso, traça a origem da pré-condição, pós-condição
   e fluxos de exceção aos requisitos funcionais correspondentes. Organiza os casos
-  de uso por perfil de utilizador: Administrador, Staff Administrativo e Treinador.
+  de uso por perfil de utilizador: Diretor, Staff Administrativo e Treinador.
 
   #v(10pt)
   #text(style: "normal", weight: "bold")[Análise e Evolução do Prompt:]
@@ -1376,25 +1450,25 @@ dos Casos de Uso individuais que os compõem.
 Com a visão macro do sistema estabelecida, torna-se necessário decompor esta
 arquitetura funcional para uma análise mais rigorosa e detalhada. Nas secções
 seguintes, o sistema será fragmentado de acordo com as áreas de responsabilidade
-dos seus intervenientes principais — Administrador, Staff Administrativo e
+dos seus intervenientes principais — Diretor, Staff Administrativo e
 Treinador.
 
 Para cada perfil, será apresentado um diagrama de casos de uso focado nas suas
 interações exclusivas, seguido imediatamente pela especificação técnica em tabela
 dos respetivos Casos de Uso, onde se detalham os fluxos normais, alternativos e
 de exceção. Inicia-se esta decomposição pela camada base de governança e
-estratégia do clube: o subsistema do Administrador.
+estratégia do clube: o subsistema do Diretor.
 
 #figure(
   image("diagramas/diagramausecases1.png"),
-  caption: [Diagrama de Casos de Uso do Administrador]
+  caption: [Diagrama de Casos de Uso do Diretor]
 )
 
 A figura acima detalha o subsistema de Gestão Administrativa, operado
-exclusivamente pelo perfil de Administrador. Este diagrama ilustra as
+exclusivamente pelo perfil de Diretor. Este diagrama ilustra as
 responsabilidades nucleares de governança da plataforma, garantindo o controlo
 de acessos e a visão estratégica do clube. Além do acesso padrão ao sistema
-(Autenticação), o Administrador interage com duas áreas vitais: a consulta de
+(Autenticação), o Diretor interage com duas áreas vitais: a consulta de
 Dashboards para análise de performance e a gestão de contas de utilizadores.
 Para garantir a flexibilidade e a segurança exigidas pelo modelo de acessos, o
 caso de uso principal de gestão de contas desdobra-se em três fluxos de extensão
@@ -1406,7 +1480,7 @@ detalhada nas tabelas seguintes.
 // UC01
 // ----------------------------------------------------------------------
 
-O caso de uso UC01-1 tem origem no RF02, que define a obrigatoriedade de
+O caso de uso UC01a tem origem no RF02, que define a obrigatoriedade de
 autenticação para acesso à plataforma. A pré-condição é `TRUE` porque o _login_
 é a única operação acessível sem sessão iniciada — não existe qualquer restrição
 prévia que impeça um utilizador de tentar autenticar-se. A pós-condição deriva
@@ -1416,7 +1490,7 @@ tem origem no RF02.1, que exige que o sistema rejeite credenciais inválidas
 sem revelar qual dos campos está errado, impedindo ataques de enumeração.
 
 #casoDeUso(
-  nome: "UC01-1: Efetuar Autenticação (Login)",
+  nome: "UC01a: Efetuar Autenticação (Login)",
   ator: "Utilizador (Diretor, Staff, Treinador)",
   desc: "O utilizador entra na sua conta para aceder aos módulos da plataforma.",
   pre: "TRUE",
@@ -1438,14 +1512,14 @@ sem revelar qual dos campos está errado, impedindo ataques de enumeração.
   maqueta: "Página de Autenticação"
 )
 
-O caso de uso UC01-2 complementa o anterior e tem origem no RNF02, que exige
+O caso de uso UC01b complementa o anterior e tem origem no RNF02, que exige
 que os dados do clube estejam protegidos de acessos não autorizados. A
 pré-condição deriva da natureza da operação — só é possível terminar uma sessão
 que exista. A pós-condição garante que o token de sessão é destruído, impedindo
 a reutilização da sessão após o _logout_.
 
 #casoDeUso(
-  nome: "UC01-2: Efetuar Autenticação (Logout)",
+  nome: "UC01b: Efetuar Autenticação (Logout)",
   ator: "Utilizador (Diretor, Staff, Treinador)",
   desc: "O utilizador sai da sua conta para terminar a sessão na plataforma.",
   pre: "O utilizador tem a sessão iniciada.",
@@ -1505,26 +1579,27 @@ e-mails duplicados no sistema.
 // UC03
 // ----------------------------------------------------------------------
 
-O caso de uso UC03 tem origem no RF10 que definem os relatórios
-financeiro e de performance que a Direção deve conseguir consultar. A
-pré-condição deriva do requisito de utilizador deste RF, que reserva o acesso
-aos _dashboards_ exclusivamente ao perfil de Direção. A pós-condição reflete
-o resultado esperado pelos dois requisitos: a apresentação dos indicadores
-calculados em tempo real. O fluxo de exceção aborda o cenário de ausência de
-dados, que ocorre no início de cada época desportiva antes de qualquer registo
-ser efetuado.
+O caso de uso UC03 tem origem nos RF12 e RF13 que definem os relatórios
+financeiro e de performance que a Direção e o Staff Administrativo devem
+conseguir consultar. A pré-condição reflete que ambos os perfis têm acesso
+aos indicadores operacionais do _dashboard_, com o Diretor a dispor adicionalmente
+de vistas de gestão estratégica (performance e assiduidade por escalão). A
+pós-condição reflete o resultado esperado pelos dois requisitos: a apresentação
+dos indicadores calculados em tempo real. O fluxo de exceção aborda o cenário
+de ausência de dados, que ocorre no início de cada época desportiva antes de
+qualquer registo ser efetuado.
 
 #casoDeUso(
   nome: "UC03: Consultar Dashboards de Gestão",
-  ator: "Diretor",
-  desc: "Visão global sobre a saúde financeira e a performance desportiva do clube.",
-  pre: "O utilizador tem sessão iniciada como Diretor.",
-  pos: "O sistema apresenta os indicadores financeiros e de assiduidade calculados.",
+  ator: "Diretor ou Staff Administrativo",
+  desc: "Visão sobre a saúde financeira e operacional do clube; o Diretor acede adicionalmente a dados de performance e assiduidade.",
+  pre: "O utilizador tem sessão iniciada como Diretor ou como Staff Administrativo.",
+  pos: "O sistema apresenta os indicadores financeiros e operacionais calculados.",
   normal: [
-    1. Diretor acede ao menu "Dashboards".
+    1. Utilizador acede ao menu "Dashboards".
     2. Sistema calcula totais de quotas pagas e pendentes.
-    3. Sistema calcula percentagens de assiduidade dos jogadores por escalão.
-    4. Sistema apresenta os relatórios gráficos ao Diretor.
+    3. Sistema apresenta os KPIs financeiros ao utilizador.
+    4. Se o utilizador for Diretor, o sistema calcula e apresenta adicionalmente as percentagens de assiduidade dos jogadores por escalão e o relatório de performance.
   ],
   alternativos: (),
   excecoes: (
@@ -1708,9 +1783,8 @@ como funcionalidade central do sistema financeiro. A pré-condição — existê
 de uma quota no estado "Pendente" — deriva da natureza da operação: não faz
 sentido registar um pagamento sobre uma quota já liquidada. A pós-condição
 reflete o RF06.2, que exige o registo da data de pagamento e a transição do
-estado. O fluxo alternativo de pagamento em lote foi identificado durante a
-simulação de entrevista com o Staff como necessidade frequente no início de
-cada mês, quando vários atletas regularizam os pagamentos em simultâneo.
+estado. O pagamento é sempre registado individualmente por quota, um fluxo direto e
+sem ambiguidades que reflete a operação mais comum no dia-a-dia do Staff.
 
 #casoDeUso(
   nome: "UC07: Registar Pagamento de Quotas",
@@ -1725,15 +1799,7 @@ cada mês, quando vários atletas regularizam os pagamentos em simultâneo.
     4. Sistema atualiza a base de dados.
     5. Sistema regista a data de pagamento e envia o recibo por e-mail ao atleta.
   ],
-  alternativos: (
-    (
-      "1",
-      [[Pagamento em Lote] (passo 2) \
-       *2.1.* O Staff seleciona múltiplas quotas pendentes. \
-       *2.2.* O sistema processa o pagamento de todos os meses selecionados
-       simultaneamente.]
-    ),
-  ),
+  alternativos: (),
   excecoes: (),
   maqueta: "Gestão Financeira Individual"
 )
@@ -1779,13 +1845,15 @@ conhecida do sistema na avaliação de qualidade (ISO/IEC 25010 — Reliability)
 A figura seguinte ilustra as interações exclusivas do Treinador, o interveniente
 central do subsistema de Gestão Desportiva. Este perfil é responsável por
 transpor o planeamento técnico do campo para a plataforma digital, executando
-tarefas diárias como o agendamento de eventos por escalão e o registo contínuo
-de presenças. O diagrama destaca uma relação de dependência estrita através de
-uma associação `<<Include>>` entre a elaboração de convocatórias e o registo de
-assiduidade. Esta notação técnica indica que o processo de convocar atletas
-obriga sempre à consulta e integração prévia das métricas de presença do escalão
-correspondente, garantindo arquiteturalmente que as escolhas técnicas do clube
-são baseadas em dados meritocráticos reais.
+tarefas diárias como o agendamento de eventos por escalão, o registo contínuo
+de presenças e o registo de resultados de jogos. O diagrama destaca uma relação
+de dependência estrita através de uma associação `<<Include>>` entre a elaboração
+de convocatórias e o registo de assiduidade. Esta notação técnica indica que o
+processo de convocar atletas obriga sempre à consulta e integração prévia das
+métricas de presença do escalão correspondente, garantindo arquiteturalmente que
+as escolhas técnicas do clube são baseadas em dados meritocráticos reais. O
+caso de uso UC13 (Registar Resultado de Jogo) completa o conjunto, permitindo ao
+Treinador registar o resultado final após cada jogo disputado.
 
 #figure(
   image("diagramas/use_case_treinador.png"),
@@ -1984,6 +2052,50 @@ tem origem na limitação conhecida do canal SMTP, documentada no ADR04.
   ),
   maqueta: "Painel de Ações do Jogo"
 )
+
+// ----------------------------------------------------------------------
+// UC13
+// ----------------------------------------------------------------------
+
+O caso de uso UC13 tem origem no RF14, que define o registo do resultado oficial
+de um jogo como responsabilidade do Treinador. Este requisito foi identificado
+durante a modelação do domínio — a classe `Jogo` incluía o método
+`registarResultado()` desde o diagrama de classes —, mas não tinha sido capturado
+formalmente na fase de elicitação inicial. A pré-condição exige que o jogo já
+tenha decorrido, garantindo que apenas resultados reais são registados. A
+pós-condição reflete o RF14.3, que impede a duplicação de resultados para o
+mesmo jogo.
+
+#casoDeUso(
+  nome: "UC13: Registar Resultado de Jogo",
+  ator: "Treinador",
+  desc: "Registo do resultado final e do detalhe de sets de um jogo oficial disputado.",
+  pre: "Existe um evento do tipo 'Jogo Oficial' passado sem resultado registado.",
+  pos: "O resultado fica gravado e associado ao jogo; impede-se nova submissão para o mesmo evento.",
+  normal: [
+    1. Treinador acede à página do Jogo Oficial já decorrido.
+    2. Treinador preenche os sets ganhos pela BelaVida e pelo adversário.
+    3. Sistema valida que o total de sets é consistente com as regras do voleibol.
+    4. Sistema grava o resultado e associa-o ao jogo de forma exclusiva.
+  ],
+  alternativos: (),
+  excecoes: (
+    (
+      "1",
+      [[Resultado já registado] (passo 1) \
+       *1.1.* O jogo já tem um resultado associado. \
+       *1.2.* O sistema bloqueia a submissão e informa o Treinador.]
+    ),
+    (
+      "2",
+      [[Sets inválidos] (passo 3) \
+       *3.1.* O número de sets é inconsistente com o regulamento do voleibol. \
+       *3.2.* O sistema rejeita a gravação e pede correção.]
+    ),
+  ),
+  maqueta: "Painel de Ações do Jogo"
+)
+
 === Diagramas de Estado
 
 Os diagramas de estado complementam a modelação comportamental ao documentar
@@ -2060,32 +2172,6 @@ nos relatórios históricos da Direção. Esta distinção é implementada no
 e está coberta pelo teste unitário `desativar_atletaAtivo_ficaInativo()`.
 
 = Arquitetura e Design do Software utilizando LLM
-
-== APAGAR DEPOIS
-Arquitetura e Design do Software utilizando LLM. Nesta parte do projeto pretende-se definir a
-arquitetura global do sistema e os seus principais componentes, explorar o uso de LLM como agentes de
-apoio à tomada de decisões arquiteturais e ao projeto (design) de software, especificar o software a
-desenvolver e produzir a documentação técnica necessária, para descrever a estrutura, o
-comportamento e as interfaces do sistema, com vista à sua posterior implementação.
-
-Tarefas: 
-- Definição da arquitetura global do sistema
-- explorar LLM como assistentes de projeto e de revisão arquitetural
-- desenvolver os diagramas de classes sequência e componentes necessários 
-  - utilizar diagramas de atividade que são mais genericos 
-- fazer o design de interfaces, e documentar a arquitetura definida para o software, incluindo o diagramas UML produzidos, a especificação de API e as decisões arquiteturais tomadas.
-  - figma ai
-
-- Período de Realização: 02MAR2026-23MAR2026 (3 semanas)
-
-O que falta fazer :
-- alterar diagramas para incluírem o estatuto
-- rever os prompts
-- adicionar o modelo logico da BD
-- rever a descrição da BD
-- legendar diagramas de atividade
-
-
 
 
 
@@ -2330,7 +2416,7 @@ produção, através da adição de uma fila de reenvio com registo de falhas.
   empresariais desproporcionais para a dimensão real do problema.]
 ]
 
-== Diagrama de Componentes - O diagrama está duvidoso, alterar depois
+== Diagrama de Componentes
 
 O Diagrama de Componentes ilustra a estrutura física do sistema do Clube BelaVida, refletindo a arquitetura Cliente-Servidor desacoplada e as interfaces (API) que foram decididas. O sistema está organizado em quatro blocos modulares:
 
@@ -2351,7 +2437,10 @@ A inclusão deste diagrama não é meramente ilustrativa, funcionando como a "pl
 
 
 
-#image("diagramas/diagrama_componentes.png")
+#figure(
+  image("diagramas/diagrama_componentes.png", width: 100%),
+  caption: [Diagrama de Componentes do Sistema BelaVida]
+)
 
 
 
@@ -2399,17 +2488,33 @@ Gera o código plantuml para o Diagrama de Atividades do Registo de Novo Atleta,
 === Registo de Presenças em Eventos
 A gestão de assiduidade é uma tarefa crítica e diária para os Treinadores. Este diagrama mapeia a interação desde o momento em que o treinador seleciona o evento, passando pela requisição da lista de atletas ao servidor, até à submissão das faltas. Fica clara a responsabilidade do sistema central em gravar os registos e recalcular as estatísticas globais de assiduidade de forma automática.
 
+#prompt-box[
+Gera o código plantuml para o Diagrama de Atividades do Registo de Presenças. Inclui a seleção do evento, a listagem de atletas e a submissão das faltas com recálculo automático de estatísticas.
+]
+
 #figure(
   image("diagramas/registo_presencas.png", width: 75%),
   caption: [Diagrama de Atividades - Registo de Presenças]
 )
 
 === Pagamento de Quota Mensal
-Este processo foca-se na vertente financeira gerida pelo _Staff_. O fluxo demonstra a pesquisa pelo histórico do atleta e a identificação de valores em atraso. A mais-valia da automatização do sistema é visível no final do processo: ao confirmar o recebimento do valor, o sistema divide-se em tarefas simultâneas, atualizando o dashboard financeiro da Direção enquanto gera e envia o recibo em formato PDF para o atleta.
 
 #prompt-box[
-Gera o código plantuml para o Diagrama de Atividades do Registo de Presenças. Inclui a seleção do evento, a listagem de atletas e a submissão das faltas com recálculo automático de estatísticas.
+  Com base no requisito funcional RF06, gera o código PlantUML para um
+  Diagrama de Atividades que modele o processo de pagamento de uma quota
+  mensal. O fluxo deve incluir as swimlanes Staff Administrativo, Sistema e
+  Base de Dados, contemplando: a pesquisa do histórico do atleta, a
+  identificação de valores em atraso, a confirmação do recebimento, e as
+  tarefas paralelas de atualização do dashboard financeiro e envio de recibo
+  PDF ao atleta.
+
+  #v(10pt)
+  #text(style: "normal", weight: "bold")[Análise e Evolução do Prompt:]
+
+  #text(style: "normal")[O prompt foi construído com base no RF06 (Pagamento de Quotas), que engloba todo o fluxo financeiro — incluindo a geração do recibo PDF ao atleta como sub-requisito. A utilização de swimlanes foi especificada para separar claramente as responsabilidades entre o Staff Administrativo e o sistema, tornando visível a automatização das tarefas paralelas de notificação após confirmação do pagamento.]
 ]
+
+Este processo foca-se na vertente financeira gerida pelo _Staff_. O fluxo demonstra a pesquisa pelo histórico do atleta e a identificação de valores em atraso. A mais-valia da automatização do sistema é visível no final do processo: ao confirmar o recebimento do valor, o sistema divide-se em tarefas simultâneas, atualizando o dashboard financeiro da Direção enquanto gera e envia o recibo em formato PDF para o atleta.
 
 #figure(
   image("diagramas/pagamento_mensal.png", width: 85%),
@@ -2563,7 +2668,7 @@ Já o processo de *Registo de Presenças* ilustra um fluxo de trabalho diferente
 
 
 
-== Modelo Lógico da Base de Dados - FALTA A IMAGEM
+== Modelo Lógico da Base de Dados
 
 === Apresentação Geral do Modelo
 
@@ -2926,7 +3031,7 @@ Conclui-se que o modelo se encontra na 3FN. Não é necessária qualquer altera�
 
 // Para validar que o modelo relacional permite extrair a informação necessária para as funcionalidades mais críticas do sistema, implementaram-se três _queries_ SQL representativas. Estas _queries_ têm origem nos requisitos funcionais e permitem navegar pelo grafo de relações do modelo para confirmar que os dados necessários são alcançáveis.
 
-// *Query 1 — RF08/RF10: Atletas ativos de um escalão com faltas nos últimos 7 dias*
+// *Query 1 — RF09/RF10: Atletas ativos de um escalão com faltas nos últimos 7 dias*
 
 // Esta _query_ é a base da página de convocatória: ao selecionar um jogo, o sistema exibe os atletas do escalão do evento com o número de faltas recentes de cada um, para apoiar a decisão técnica do treinador.
 
@@ -3042,27 +3147,27 @@ A tabela seguinte descreve os _endpoints_ principais que suportam os processos c
 
   [*POST*], [`/api/atletas`],
   [#text(size: 8pt, fill: luma(120))[_Envia:_] \
-  #raw(lang: "json", "{ \"nome\": \"João Silva\", \"dataNasc\": \"2005-03-12\", \"cc\": \"12345678\", \"nif\": \"123456789\", \"email\": \"joao@email.com\", \"contactoEmergencia\": \"912345678\", \"dadosMedicos\": \"Asma\" }")],
+  #raw(lang: "json", "{ \"nome\": \"João Silva\", \"dataNasc\": \"2005-03-12\", \"cc\": \"12345678\", \"nif\": \"123456789\", \"email\": \"joao@email.com\", \"contactoEmergencia\": \"912345678\", \"dadosMedicos\": \"Asma\", \"escalaoId\": \"d4e5f6a7-b8c9-...\" }")],
 
-  [*GET*], [`/api/atletas/42`],
+  [*GET*], [`/api/atletas/{id}`],
   [#text(size: 8pt, fill: luma(120))[_Recebe:_] \
-  #raw(lang: "json", "{ \"id\": 42, \"nome\": \"João Silva\", \"dataNasc\": \"2005-03-12\", \"cc\": \"12345678\", \"nif\": \"123456789\", \"email\": \"joao@email.com\", \"contactoEmergencia\": \"912345678\", \"dadosMedicos\": \"Asma\" }")],
+  #raw(lang: "json", "{ \"id\": \"d4e5f6a7-b8c9-4d2e-a1f3-0123456789ab\", \"nome\": \"João Silva\", \"dataNasc\": \"2005-03-12\", \"cc\": \"12345678\", \"nif\": \"123456789\", \"email\": \"joao@email.com\", \"contactoEmergencia\": \"912345678\", \"dadosMedicos\": \"Asma\" }")],
 
   [*GET*], [`/api/quotas/pendentes`],
   [#text(size: 8pt, fill: luma(120))[_Recebe:_] \
-  #raw(lang: "json", "[ { \"idQuota\": 7, \"atleta\": \"João Silva\", \"valor\": 20.00, \"estado\": \"PENDENTE\" } ]")],
+  #raw(lang: "json", "[ { \"id\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\", \"atleta\": \"João Silva\", \"valor\": 20.00, \"estado\": \"PENDENTE\" } ]")],
 
   [*POST*], [`/api/quotas/pagar`],
   [#text(size: 8pt, fill: luma(120))[_Envia:_] \
-  #raw(lang: "json", "{ \"idQuota\": 7, \"dataPagamento\": \"2025-06-01\", \"valor\": 20.00 }")],
+  #raw(lang: "json", "{ \"idQuota\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\", \"dataPagamento\": \"2025-06-01\", \"valor\": 20.00 }")],
 
-  [*GET*], [`/api/eventos/3/atletas`],
+  [*GET*], [`/api/eventos/{id}/atletas`],
   [#text(size: 8pt, fill: luma(120))[_Recebe:_] \
-  #raw(lang: "json", "[ { \"idAtleta\": 42, \"nome\": \"João Silva\", \"convocado\": true },\n  { \"idAtleta\": 17, \"nome\": \"Carlos Sousa\", \"convocado\": true } ]")],
+  #raw(lang: "json", "[ { \"id\": \"b2c3d4e5-f6a7-8901-bcde-f01234567890\", \"nome\": \"João Silva\", \"convocado\": true },\n  { \"id\": \"c3d4e5f6-a7b8-9012-cdef-012345678901\", \"nome\": \"Carlos Sousa\", \"convocado\": true } ]")],
 
-  [*POST*], [`/api/eventos/3/presencas`],
+  [*POST*], [`/api/eventos/{id}/presencas`],
   [#text(size: 8pt, fill: luma(120))[_Envia:_] \
-  #raw(lang: "json", "[ { \"idAtleta\": 42, \"estado\": \"PRESENTE\" }, { \"idAtleta\": 17, \"estado\": \"FALTA\" } ]")],
+  #raw(lang: "json", "[ { \"idAtleta\": \"b2c3d4e5-f6a7-8901-bcde-f01234567890\", \"estado\": \"PRESENTE\" },\n  { \"idAtleta\": \"c3d4e5f6-a7b8-9012-cdef-012345678901\", \"estado\": \"FALTA\" } ]")],
 )
 
 #prompt-box[
@@ -3093,9 +3198,7 @@ A tabela seguinte descreve os _endpoints_ principais que suportam os processos c
 
 
 
-== Design de Interfaces - FALTA TROCAR AS IMAGENS AQUI
-
-link do figma: https://www.figma.com/make/tMNEjarDoP59OgMcGfyFA1/Clube-BelaVida-Management-App?p=f&t=9aMN4ee09OPEdMea-0
+== Design de Interfaces
 
 === Introdução e Princípios de Design
 
@@ -3122,7 +3225,7 @@ O ecrã de _Login_ é o ponto de entrada único da plataforma. O formulário sol
 
 ==== Dashboard do Diretor
 
-O _Dashboard_ é o ecrã central do perfil de Direção e materializa diretamente os requisitos US10 e US11. No topo, três cartões de resumo (_KPI cards_) apresentam de forma imediata os indicadores mais críticos: número de atletas ativos, mensalidades pendentes e próximos eventos. Abaixo, a área divide-se em dois painéis: o Relatório Financeiro, com um gráfico circular que ilustra a proporção de quotas pagas e pendentes filtráveis por mês e ano; e o Relatório de Performance e Assiduidade, que lista os atletas com a respetiva percentagem de presenças em treinos e o número de convocações para jogos oficiais.
+O _Dashboard_ é o ecrã central do perfil de Direção e materializa diretamente os requisitos US12 e US13. No topo, três cartões de resumo (_KPI cards_) apresentam de forma imediata os indicadores mais críticos: número de atletas ativos, mensalidades pendentes e próximos eventos. Abaixo, a área divide-se em dois painéis: o Relatório Financeiro, com um gráfico circular que ilustra a proporção de quotas pagas e pendentes filtráveis por mês e ano; e o Relatório de Performance e Assiduidade, que lista os atletas com a respetiva percentagem de presenças em treinos e o número de convocações para jogos oficiais.
 
 #figure(
   image("images/dashboarddiretor.png", width: 75%),
@@ -3181,7 +3284,7 @@ O módulo financeiro, acessível ao Staff Administrativo, implementa o requisito
 
 ==== Agenda e Ocorrências
 
-O módulo de Agenda, acessível ao Treinador, implementa os requisitos RF07, RF08 e RF09. Os eventos são apresentados numa lista cronológica, com identificação visual do tipo de evento — "Treino" em verde e "Jogo" em cinzento — e indicação da hora e local. Cada evento apresenta uma ação contextual: os treinos dispõem do botão "Presenças", que abre a folha de marcação de assiduidade; os jogos apresentam o botão "Convocatória", que permite ao Treinador selecionar os atletas convocados com base nos dados de assiduidade recentes.
+O módulo de Agenda, acessível ao Treinador, implementa os requisitos RF08, RF09, RF10 e RF14. Os eventos são apresentados numa lista cronológica, com identificação visual do tipo de evento — "Treino" em verde e "Jogo" em cinzento — e indicação da hora e local. Cada evento apresenta ações contextuais: os treinos dispõem do botão "Presenças", que abre a folha de marcação de assiduidade; os jogos apresentam o botão "Convocatória", que permite ao Treinador selecionar os atletas convocados com base nos dados de assiduidade recentes, e o botão "Resultado", que permite registar o marcador final após o jogo ter decorrido.
 
 #figure(
   image("images/agenda.png", width: 75%),
@@ -3223,7 +3326,7 @@ através de uma caixa de seleção por atleta, e o contador no topo do painel
 ("3 / 14") atualiza-se em tempo real, impedindo a gravação caso o limite máximo 
 de 14 convocados seja ultrapassado. Após fechar a lista, o Treinador pode 
 acionar o envio da notificação por e-mail a todos os convocados através do botão 
-"Enviar E-mail", materializando o requisito RF09. O botão "Exportar CSV" permite 
+"Enviar E-mail", materializando o requisito RF11. O botão "Exportar CSV" permite 
 ainda guardar a convocatória num formato externo para arquivo.
 
 #figure(
@@ -3232,22 +3335,6 @@ ainda guardar a convocatória num formato externo para arquivo.
 )
 
 = Implementação e Desenvolvimento Assistido por LLM
-
-== Apagar depois
-
-Etapa 3 — Implementação e Desenvolvimento Assistido por LLM. Na terceira etapa do projeto pretende-
-se fazer a implementação do sistema através da codificação dos seus diversos componentes, utilizar LLM
-como agentes de apoio na geração, fazer a revisão e reestruturação (se necessário) do código produzido,
-assegurar que o software desenvolvido cumpre os requisitos e padrões de qualidade previamente
-definidos, e produzir a documentação necessária para as etapas seguintes de verificação e validação do
-trabalho desenvolvido.
-
-Tarefas: 
-  - Configuração do ambiente de trabalho
-  - Implementação incremental do software pretendido
-  - Desenvolvimento por módulos
-  - Geração de código assistida por LLM 
-  - Revisão
 
 
 == Configuração do Ambiente de Trabalho
@@ -3293,6 +3380,15 @@ create table public.utilizadores (
   criado_em timestamp with time zone default now()
 );
 
+-- Tabela de escalões (criada antes de atletas e eventos que a referenciam)
+create table public.escaloes (
+  id uuid primary key default gen_random_uuid(),
+  nome text not null unique,
+  descricao text,
+  ativo boolean not null default true,
+  criado_em timestamp with time zone default now()
+);
+
 -- Tabela de atletas
 create table public.atletas (
   id uuid primary key default gen_random_uuid(),
@@ -3303,6 +3399,7 @@ create table public.atletas (
   email text not null,
   contacto_emergencia text not null,
   dados_medicos text,
+  escalao_id uuid references public.escaloes(id) not null,
   ativo boolean not null default true,
   criado_em timestamp with time zone default now()
 );
@@ -3313,7 +3410,7 @@ create table public.quotas (
   atleta_id uuid references public.atletas(id) not null,
   periodo text not null,
   valor numeric(10,2) not null default 20.00,
-  estado text not null check (estado in ('pendente', 'paga', 'atraso')) 
+  estado text not null check (estado in ('pendente', 'paga', 'atraso'))
     default 'pendente',
   data_pagamento date,
   notificado_em timestamp with time zone,
@@ -3328,6 +3425,7 @@ create table public.eventos (
   hora time not null,
   local text not null,
   adversario text,
+  escalao_id uuid references public.escaloes(id) not null,
   criado_em timestamp with time zone default now()
 );
 
@@ -3368,15 +3466,6 @@ create table public.sets_jogo (
   numero_set int not null,
   pontos_belavida int not null,
   pontos_adversario int not null
-);
-
--- Tabela de escalões
-create table public.escaloes (
-  id uuid primary key default gen_random_uuid(),
-  nome text not null unique,
-  descricao text,
-  ativo boolean not null default true,
-  criado_em timestamp with time zone default now()
 );
 ```
 
@@ -3666,14 +3755,15 @@ public void inicializar() {
 }
 
 public void gerarQuotasMesAtual() {
+    List<Atleta> atletas = atletaRepository.findByAtivo(true);
     String periodo = LocalDate.now().getYear() + "-" +
                     String.format("%02d", LocalDate.now().getMonthValue());
-    for (Atleta atleta : atletaRepository.findByAtivo(true)) {
+    for (Atleta atleta : atletas) {
         try {
-            quotaService.criar(atleta.getId(), periodo, 20.0);
-            System.out.println("Quota criada para " + atleta.getNome());
+            quotaService.criar(atleta.getId(), periodo, BusinessConstants.QUOTA_VALOR_PADRAO);
+            log.debug("Quota criada para período {}", periodo);
         } catch (IllegalArgumentException e) {
-            System.out.println("Quota já existe para " + atleta.getNome());
+            log.debug("Quota já existe para período {}", periodo);
         }
     }
 }
@@ -4108,23 +4198,6 @@ Ao longo do desenvolvimento, foram identificadas e corrigidas diversas situaçõ
 
 - *Nomenclatura inconsistente:* o código do Figma AI usava campos em inglês (`name`, `active`, `role`) que tiveram de ser alinhados com o modelo de dados em português definido na Fase 2 (`nome`, `ativo`, `perfil`).
 
-- *Serialização JPA com carregamento _lazy_:* os relacionamentos `@OneToMany` têm carregamento _lazy_ por omissão. Isto causou um erro crítico no módulo de resultados — o campo `sets` chegava a `null` na resposta JSON. A solução foi forçar o carregamento explícito antes de serializar, através de uma consulta adicional ao `SetJogoRepository`.
-
-- *Validações de domínio do voleibol:* as regras de pontuação (mínimo 25 pontos, diferença de 2, 5.º set até 15 pontos) não foram capturadas pelos _prompts_ iniciais e foram adicionadas manualmente após identificação da lacuna durante os testes.
-
-- *Normalização da base de dados:* a primeira implementação dos resultados guardava os dados como JSON num campo da tabela `eventos`. Após reflexão, foi refatorada para o modelo normalizado com `resultados` e `sets_jogo`, conforme detalhado na secção anterior.
-
-- *Compatibilidade de tipos UUID:* descrita em detalhe na secção da autenticação JWT.
-
-- *Gestão de erros no cliente HTTP:* o módulo `api.ts` assumia inicialmente que todas as respostas eram JSON — corrigido com a abordagem `text → JSON.parse com fallback` descrita acima.
-
-
-== Revisão e Refatoração do Código
-
-Ao longo do desenvolvimento, foram identificadas e corrigidas diversas situações que exigiram revisão do código gerado pelo LLM:
-
-- *Nomenclatura inconsistente:* o código do Figma AI usava campos em inglês (`name`, `active`, `role`) que tiveram de ser alinhados com o modelo de dados em português definido na Fase 2 (`nome`, `ativo`, `perfil`).
-
 - *Serialização JPA com carregamento lazy:* os relacionamentos `@OneToMany` no Spring Boot têm carregamento _lazy_ por omissão — os dados associados só são carregados da base de dados quando explicitamente acedidos. Isto causou um erro crítico no módulo de resultados, onde o campo `sets` chegava a `null` na resposta JSON após gravar um resultado. A solução foi forçar o carregamento explícito dos sets antes de serializar a resposta, através de uma consulta adicional ao `SetJogoRepository`.
 
 - *Validações de domínio específicas do voleibol:* as regras de pontuação (mínimo 25 pontos, diferença de 2, 5.º set até 15 pontos) não foram capturadas pelos _prompts_ iniciais e foram adicionadas manualmente após identificação da lacuna durante os testes.
@@ -4225,47 +4298,70 @@ Ao longo do desenvolvimento, foram identificadas e documentadas cinco alteraçõ
 
 
 
+== Resultado Final da Interface
+
+A interface implementada divergiu em vários pontos do protótipo Figma produzido na Fase 2. As alterações resultaram de decisões tomadas durante a implementação, motivadas por requisitos de usabilidade descobertos em contexto real de utilização e pelo acréscimo do módulo de Escalões, que não estava previsto no protótipo inicial.
+
+As subsecções seguintes apresentam os ecrãs finais das quatro áreas funcionais principais, acompanhados de uma nota que assinala a diferença mais relevante face ao _mockup_ original.
+
+=== Dashboard e Autenticação
+
+O ecrã de login manteve a estrutura do protótipo. O dashboard foi simplificado: em vez de quatro cartões de métricas lado a lado, optou-se por uma vista em grelha de dois por dois com destaque visual para quotas em atraso, cuja urgência operacional justificou o tratamento diferenciado.
+
 // #figure(
-//   caption: "Ilustração de inserção de uma figura e legenda.",
-//   kind: image,
-//   image("images/example.png", width: 70%)
+//   image("images/screenshots/login.png", width: 85%),
+//   caption: [Ecrã de autenticação — resultado final]
 // )
 
-// \
+// #figure(
+//   image("images/screenshots/dashboard.png", width: 85%),
+//   caption: [Dashboard principal — resultado final]
+// )
+
+=== Gestão de Atletas e Escalões
+
+O módulo de Escalões não existia no protótipo Figma. A sua adição determinou uma reorganização da navegação lateral: os atletas passaram a ser acedidos através do escalão a que pertencem, em vez de uma lista global. Esta decisão reflete o modelo de domínio — um atleta sem escalão não tem relevância operacional no sistema.
 
 // #figure(
-//   caption: "Ilustração de inserção de uma tabela e sua legenda.",
-//   kind: table,
-//   table(
-//     columns: 5 * (1fr,), 
-//     stroke: (dash: "densely-dotted", thickness: 0.75pt), 
-//     fill: (x, y) => if y == 0 { gray.lighten(50%) },
-//     [*Column 1*], [*Column 2*], [*Column 3*], [*Column 4*], [*Column 5*],
-//     [Column 1], [Column 2], [Column 3], [Column 4], [Column 5],
-//     [Column 1], [Column 2], [Column 3], [Column 4], [Column 5],
-//     [Column 1], [Column 2], [Column 3], [Column 4], [Column 5],
-//   )
+//   image("images/screenshots/escaloes.png", width: 85%),
+//   caption: [Lista de escalões — ecrã sem equivalente no protótipo Figma]
+// )
+
+// #figure(
+//   image("images/screenshots/atletas.png", width: 85%),
+//   caption: [Lista de atletas filtrada por escalão — resultado final]
+// )
+
+=== Gestão de Eventos e Presenças
+
+O ecrã de criação de eventos manteve a estrutura do protótipo, com a adição do campo de seleção de escalão. O ecrã de registo de presenças foi redesenhado: a lista de atletas deixou de ser uma tabela fixa e passou a ser uma lista com _toggle_ por atleta, reduzindo o esforço de interação para o Treinador em dispositivos de ecrã reduzido.
+
+// #figure(
+//   image("images/screenshots/eventos.png", width: 85%),
+//   caption: [Calendário de eventos — resultado final]
+// )
+
+// #figure(
+//   image("images/screenshots/presencas.png", width: 85%),
+//   caption: [Registo de presenças — resultado final com lista de toggle]
+// )
+
+=== Gestão Financeira (Quotas)
+
+O ecrã de quotas sofreu a alteração mais significativa face ao Figma. O protótipo previa uma tabela global de mensalidades; a implementação final organiza as quotas por atleta em modo acordeão (_accordion_), o que reduz a sobrecarga visual em clubes com muitos atletas e torna imediatamente visível quais os atletas com pagamentos em atraso.
+
+// #figure(
+//   image("images/screenshots/quotas.png", width: 85%),
+//   caption: [Gestão de quotas em modo acordeão — resultado final]
+// )
+
+// #figure(
+//   image("images/screenshots/pagamento.png", width: 85%),
+//   caption: [Formulário de registo de pagamento — resultado final]
 // )
 
 
 = Verificação, Validação e Avaliação da Qualidade do Software Produzido
-
-== APAGAR DEPOIS
-Por fim, nesta etapa final, pretende-se desenvolver trabalho específico para garantir que o sistema implementado cumpre os
-requisitos especificados e atende aos padrões de qualidade esperados, utilizar LLM como agentes de
-apoio à geração de casos de teste, na análise de cobertura e na deteção de inconsistências, e produzir
-relatórios de teste e métricas de qualidade, que permitam avaliar a confiança, robustez e adequação do
-software antes da sua instalação e entrada em produção (deployment).
-
-Tarefas: 
-- Realização de testes automatizados, unitários, de integração e de sistema, 
-- geração de testes com LLM (e.g. test cases, edge cases e testes baseados em requisitos), 
-- verificação da satisfação dos SRS (Software Requirements Specification), 
-- realização de testes de aceitação, com análise de qualidade, cobertura de código e métricas de qualidade (ISO/IEC 25010).
-
-
-
-Período de Realização: 13ABR2026-11MAI2026 (4 semanas)
 
 
 == Introdução à Fase de Verificação e Validação
@@ -4916,7 +5012,7 @@ A execução da suite revelou dois problemas no código de produção que só fo
 
 === Resultados Globais
 
-*Total de testes: 173 — 173/173 PASSED — BUILD SUCCESSFUL*
+*Total de testes: 174 — 174/174 PASSED — BUILD SUCCESSFUL*
 
 #figure(
   caption: [Cobertura global de código (JaCoCo 0.8.11)],
@@ -5043,25 +5139,20 @@ export default defineConfig({
 });
 ```
 
-Para evitar repetir o fluxo de _login_ em cada teste, foi criado um
-_fixture_ de autenticação que realiza o _login_ uma vez por perfil e
-armazena o estado da sessão do _browser_:
+Para evitar repetir o fluxo de _login_ em cada teste, cada ficheiro de especificação define um _helper_ local de autenticação que realiza o _login_ e navega para a secção adequada antes de cada grupo de testes:
 
 ```typescript
-// e2e/fixtures/auth.ts
-export const loginAs = async (page: Page, role: 'diretor' | 'staff' | 'treinador') => {
-  const credentials = {
-    diretor:   { email: 'oliver@belavida.pt',   password: '...' },
-    staff:     { email: 'irma@belavida.pt',      password: '...' },
-    treinador: { email: 'treinador@belavida.pt', password: '...' },
-  };
-  await page.goto('/login');
-  await page.fill('[data-testid="email"]', credentials[role].email);
-  await page.fill('[data-testid="password"]', credentials[role].password);
-  await page.click('[data-testid="login-button"]');
-  await page.waitForURL('/dashboard');
-};
+// Padrão utilizado em cada ficheiro de testes (ex.: dashboard.spec.ts)
+async function loginComoDiretor(page: Page) {
+  await page.goto('/');
+  await page.getByPlaceholder('ex: director@belavida.pt').fill('director@belavida.pt');
+  await page.getByPlaceholder('••••••••').fill('belavida123');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL(/\/dashboard/, { timeout: 15_000 });
+}
 ```
+
+Os seletores utilizam as APIs de acessibilidade do Playwright (`getByRole`, `getByPlaceholder`, `getByLabel`) em vez de atributos `data-testid`, tornando os testes mais robustos face a alterações de estrutura DOM e mais próximos de como um utilizador real interage com a aplicação.
 
 === Cobertura dos Testes E2E
 
@@ -5076,46 +5167,50 @@ o fluxo principal e os cenários de RBAC para os perfis relevantes:
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if row == 0 { luma(230) } else if calc.odd(row) { luma(248) } else { white },
     [*Ficheiro*], [*Testes*], [*Cenários Cobertos*],
-    [`login.spec.ts`], [6], [Login com cada perfil; credenciais inválidas (mensagem de erro); _logout_ e redirecionamento para `/login`],
-    [`atletas.spec.ts`], [8], [STAFF: listagem, registo, edição, desativação; TREINADOR: página acessível só para leitura; DIRETOR: acesso bloqueado à escrita],
-    [`dashboard.spec.ts`], [6], [DIRETOR: KPIs visíveis, _download_ de relatório PDF; STAFF e TREINADOR: redirecionados para a sua área],
-    [`utilizadores.spec.ts`], [6], [DIRETOR: criar e desativar conta; STAFF e TREINADOR: página não acessível (redirecionamento)],
-    [`mensalidades.spec.ts`], [8], [STAFF: marcar quota como paga, enviar notificação de cobrança; TREINADOR: módulo não visível no menu],
-    [`agenda.spec.ts`], [10], [TREINADOR: criar treino, criar jogo, registar presenças, criar convocatória, enviar notificação; STAFF e DIRETOR: visualização sem acesso a escrita],
+    [`login.spec.ts`], [4], [Verificação do formulário; validação de campos obrigatórios; credenciais inválidas (mensagem de erro); _login_ com Diretor e redirecionamento para _dashboard_],
+    [`atletas.spec.ts`], [7], [Listagem e pesquisa por nome/NIF (Diretor); formulário de registo e validação; RBAC — Staff vê botão Novo Atleta, Treinador não vê],
+    [`dashboard.spec.ts`], [15], [RBAC nos KPIs — Diretor vê dados financeiros e de assiduidade; Staff vê Mensalidades Pendentes e Relatório Financeiro; Treinador sem acesso financeiro; _sidebar_ adaptada por perfil],
+    [`utilizadores.spec.ts`], [7], [Listagem, formulário de criação, validação e cancelamento (Diretor); RBAC — Treinador e Staff sem link de Utilizadores na _sidebar_],
+    [`mensalidades.spec.ts`], [6], [Listagem e pesquisa de mensalidades (Diretor); RBAC — Staff com acesso ao módulo, Treinador sem link no menu],
+    [`agenda.spec.ts`], [9], [Treinador pode planear evento (formulário, campos e cancelamento); Staff e Diretor têm visualização sem acesso a escrita (sem botão Novo Evento)],
     [*Total*], [*48*], []
   )
 )
 
 === Exemplo de Teste Representativo
 
-O teste seguinte verifica o fluxo completo de registo de presenças: o
-treinador navega para um treino existente, marca todos os atletas como
-presentes, submete e confirma a mensagem de sucesso. Esta interação
-exercita simultaneamente o _frontend_, a chamada `POST /api/eventos/{id}/presencas`
-e a persistência na base de dados:
+O teste seguinte verifica o fluxo de criação de utilizadores pelo Diretor:
+abre o formulário, submete-o vazio e confirma que as quatro mensagens de
+validação são apresentadas. Esta interação exercita simultaneamente o
+_frontend_ React e o RBAC da _sidebar_ (apenas o Diretor acede a este módulo):
 
 ```typescript
-test('treinador regista presenças num treino', async ({ page }) => {
-  await loginAs(page, 'treinador');
-  await page.goto('/agenda');
+// utilizadores.spec.ts
+async function loginENavegar(page: Page) {
+  await page.goto('/');
+  await page.getByPlaceholder('ex: director@belavida.pt').fill('director@belavida.pt');
+  await page.getByPlaceholder('••••••••').fill('belavida123');
+  await page.getByRole('button', { name: 'Entrar' }).click();
+  await page.waitForURL(/\/dashboard/, { timeout: 15_000 });
+  await page.getByRole('link', { name: 'Utilizadores', exact: true }).click();
+  await page.waitForURL(/\/dashboard\/users/);
+}
 
-  // abre o primeiro treino disponível
-  await page.click('[data-testid="btn-presencas"]:first-child');
-  await page.waitForSelector('[data-testid="lista-presencas"]');
-
-  // marca todos como presentes
-  await page.click('[data-testid="marcar-todos-presentes"]');
-
-  // submete e verifica feedback de sucesso
-  await page.click('[data-testid="gravar-presencas"]');
-  await expect(page.locator('[data-testid="toast-sucesso"]'))
-    .toContainText('Presenças gravadas');
+test('submissão sem campos obrigatórios mostra erros de validação', async ({ page }) => {
+  await loginENavegar(page);
+  await page.getByRole('button', { name: 'Novo Utilizador' }).click();
+  await page.getByRole('button', { name: 'Criar Conta' }).click();
+  await expect(page.getByText('Nome é obrigatório')).toBeVisible();
+  await expect(page.getByText('E-mail é obrigatório')).toBeVisible();
+  await expect(page.getByText('Perfil é obrigatório')).toBeVisible();
+  await expect(page.getByText('Palavra-passe é obrigatória')).toBeVisible();
 });
 ```
 
-Os atributos `data-testid` foram adicionados aos componentes React durante
-a Fase 3 precisamente para servir de selectores estáveis nos testes E2E,
-desacoplando os testes da estrutura CSS e do texto dos elementos visuais.
+Este padrão é consistente em toda a _suite_: cada ficheiro define o seu
+próprio _helper_ de autenticação local e os seletores utilizam as APIs de
+acessibilidade do Playwright (`getByRole`, `getByPlaceholder`, `getByText`,
+`getByLabel`) em vez de atributos `data-testid`.
 
 #prompt-box[
   Os testes unitários e de integração validam o _backend_ mas não verificam
@@ -5130,12 +5225,14 @@ desacoplando os testes da estrutura CSS e do texto dos elementos visuais.
   #text(style: "normal")[O _prompt_ inicial perguntava "como testar o
   _frontend_", ao qual o modelo listou Cypress e Playwright como as duas
   principais opções. A escolha do Playwright ficou a dever-se ao suporte
-  nativo a múltiplos perfis de _browser_ e à API de _fixtures_ de autenticação,
-  que permite reutilizar o estado de sessão sem repetir o _login_ em cada
-  teste. O modelo sugeriu também a adição de atributos `data-testid` aos
-  componentes React como boa prática para desacoplar os selectores do estilo
-  visual — sugestão que foi incorporada retrospetivamente nos componentes
-  mais relevantes da Fase 3.]
+  nativo a múltiplos perfis de _browser_ e à integração com as APIs de
+  acessibilidade, que permitem selecionar elementos por papel semântico e
+  texto visível sem acoplamento à estrutura DOM. O modelo sugeriu inicialmente
+  a adição de atributos `data-testid` aos componentes React, mas esta
+  abordagem foi preterida em favor das APIs de acessibilidade do Playwright
+  (`getByRole`, `getByPlaceholder`, `getByLabel`), mais robustas face a
+  alterações de estrutura DOM e mais próximas de como um utilizador real
+  interage com a aplicação.]
 ]
 
 == Matriz de Rastreabilidade RF → Testes
@@ -5179,7 +5276,7 @@ desacoplando os testes da estrutura CSS e do texto dos elementos visuais.
     [RF03.7], [Criar quota do mês após registo], [`AST::registar_dadosValidos_criaAtletaE Quota`\ (via ArgumentCaptor)],
     [RF06.7], [_Scheduler_: marcar quotas em atraso], [`QST::marcarAtrasosAnteriores_atualiza Estado`\ `QST::marcarAtrasosAnteriores_semQuotas_ naoGuarda`],
     [RF09.1], [Bloquear presenças em eventos futuros], [`PCT::registarEmLote_eventoFuturo_400`],
-    [RF10.4], [Máximo 14 atletas por convocatória], [`CST::registarEmLote_maisDe14Atletas_lanca Excecao`\ `CCT::registarEmLote_limiteExcedido_400`],
+    [RF10.3], [Máximo 14 atletas por convocatória], [`CST::registarEmLote_maisDe14Atletas_lanca Excecao`\ `CCT::registarEmLote_limiteExcedido_400`],
     [RF14.1], [Resultado só para eventos tipo jogo], [`RCT::gravarResultado_naoEJogo_400`],
   )
 )
@@ -5197,7 +5294,7 @@ desacoplando os testes da estrutura CSS e do texto dos elementos visuais.
 
 === Escala de Avaliação e Âmbito
 
-A avaliação segue a norma ISO/IEC 25010:2023, aplicada ao _backend_ Spring Boot no _commit_ `a5602c07`, suportada pelos 173 testes JUnit 5 e pelo relatório JaCoCo.
+A avaliação segue a norma ISO/IEC 25010:2023, aplicada ao _backend_ Spring Boot no _commit_ `a5602c07`, suportada pelos 174 testes JUnit 5 e pelo relatório JaCoCo.
 
 #figure(
   caption: [Escala de avaliação utilizada],
@@ -5216,7 +5313,7 @@ A avaliação segue a norma ISO/IEC 25010:2023, aplicada ao _backend_ Spring Boo
 
 === Resultados por Característica
 
-*_Functional Suitability_ — Bom.* 14/14 RFs implementados e mapeados na matriz de rastreabilidade. 173/173 testes passam. As validações críticas estão todas implementadas: NIF/CC únicos, escalão obrigatório, limite de 14 convocados, resultado exclusivo para jogos e bloqueio de presenças em eventos futuros. Códigos HTTP semanticamente corretos: 201 na criação, 204 sem conteúdo, 400 para erros de negócio, 401/403 para autenticação/autorização.
+*_Functional Suitability_ — Bom.* 14/14 RFs implementados e mapeados na matriz de rastreabilidade. 174/174 testes passam. As validações críticas estão todas implementadas: NIF/CC únicos, escalão obrigatório, limite de 14 convocados, resultado exclusivo para jogos e bloqueio de presenças em eventos futuros. Códigos HTTP semanticamente corretos: 201 na criação, 204 sem conteúdo, 400 para erros de negócio, 401/403 para autenticação/autorização.
 
 *_Performance Efficiency_ — Adequado.* Arquitetura _stateless_ (JWT sem sessão no servidor) favorece baixa latência. Contudo, `gerarRelatorioPerformance()` executa `findAll()` nos repositórios de presenças e convocatórias em _loop_ por atleta — padrão N+1 que não escalaria para clubes com histórico longo. A geração de PDF é síncrona no _thread_ HTTP, podendo tornar-se um gargalo. Não foram realizados testes de carga formais.
 
@@ -5228,9 +5325,9 @@ A avaliação segue a norma ISO/IEC 25010:2023, aplicada ao _backend_ Spring Boo
 
 *_Security_ — Bom.* RBAC completo com 3 perfis, verificado por 40+ testes de autorização. Distinção 401/403 correta. Assinatura JWT verificada criptograficamente via JWKS do Supabase (ES256/ECDSA P-256) com JJWT 0.12.6 — tokens forjados são rejeitados antes de qualquer acesso à base de dados. _Logging_ estruturado via SLF4J/Logback sem exposição de dados pessoais.
 
-*_Maintainability_ — Bom.* Arquitetura de 3 camadas bem separadas: _controllers_ sem lógica de negócio, _services_ sem conhecimento de HTTP. Injeção de dependências pelo construtor (não `@Autowired` em campos) facilita os testes unitários. 173 testes JUnit 5 com nomes descritivos em português e `@DisplayName` legíveis por elementos não técnicos; complementados por 48 testes E2E Playwright 1.59.1 que cobrem Login, Atletas, _Dashboard_, Utilizadores, Mensalidades e Agenda com verificação RBAC ponta-a-ponta para os três perfis. JaCoCo integrado no _build_ e relatório HTML gerado automaticamente em cada execução com `finalizedBy jacocoTestReport`.
+*_Maintainability_ — Bom.* Arquitetura de 3 camadas bem separadas: _controllers_ sem lógica de negócio, _services_ sem conhecimento de HTTP. Injeção de dependências pelo construtor (não `@Autowired` em campos) facilita os testes unitários. 174 testes JUnit 5 com nomes descritivos em português e `@DisplayName` legíveis por elementos não técnicos; complementados por 48 testes E2E Playwright 1.59.1 que cobrem Login, Atletas, _Dashboard_, Utilizadores, Mensalidades e Agenda com verificação RBAC ponta-a-ponta para os três perfis. JaCoCo integrado no _build_ e relatório HTML gerado automaticamente em cada execução com `finalizedBy jacocoTestReport`.
 
-*_Portability_ — Adequado.* Java 17 LTS (suporte até 2029) e Spring Boot 3.5.x garantem longevidade. _Fat JAR_ executável em qualquer JVM 17+. Ausência de Dockerfile dificulta _deployment_ reproduzível. Configurações sensíveis (SMTP, chave Supabase) em `application.properties` sem externalização por variável de ambiente.
+*_Portability_ — Bom.* Java 21 LTS (suporte até 2031) e Spring Boot 3.5.x garantem longevidade. _Fat JAR_ executável em qualquer JVM 21+; Dockerfile multi-stage (JDK Alpine para _build_, JRE Alpine para _runtime_) garante _deployment_ reproduzível em qualquer máquina com Docker instalado. Configurações sensíveis (SMTP, chave Supabase, CORS) externalizadas para variáveis de ambiente via `.env`, sem segredos no repositório.
 
 #figure(
   caption: [Sumário ISO/IEC 25010 — BelaVida _Backend_],
@@ -5240,14 +5337,14 @@ A avaliação segue a norma ISO/IEC 25010:2023, aplicada ao _backend_ Spring Boo
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if row == 0 { luma(230) } else if calc.odd(row) { luma(248) } else { white },
     [*Característica*], [*Nível*], [*Evidência Principal*],
-    [_Functional Suitability_], [*Bom*], [14/14 RFs; 173/173 testes passam],
+    [_Functional Suitability_], [*Bom*], [14/14 RFs; 174/174 testes passam],
     [_Performance Efficiency_], [*Adequado*], [Arquitetura _stateless_; padrão N+1 no relatório de _performance_],
     [_Compatibility_], [*Bom*], [REST/JSON + Supabase JWT; CORS externalizado via `@Value`],
     [_Usability_], [*Fora de âmbito*], [API com nomenclatura consistente; sem OpenAPI],
     [_Reliability_], [*Adequado*], [Validação defensiva; sem _retry_ para SMTP],
     [_Security_], [*Bom*], [RBAC com 40+ testes; verificação JWT ES256 via JWKS; SLF4J sem dados pessoais],
-    [_Maintainability_], [*Bom*], [3 camadas; 173 testes JUnit + 48 E2E Playwright; JaCoCo no _build_],
-    [_Portability_], [*Adequado*], [_Fat JAR_ portável; configuração não externalizada],
+    [_Maintainability_], [*Bom*], [3 camadas; 174 testes JUnit + 48 E2E Playwright; JaCoCo no _build_],
+    [_Portability_], [*Bom*], [Dockerfile multi-stage; _docker-compose_ orquestra os serviços; configuração externalizada via `.env`],
   )
 )
 
@@ -5257,7 +5354,7 @@ A avaliação segue a norma ISO/IEC 25010:2023, aplicada ao _backend_ Spring Boo
   #v(10pt)
   #text(style: "normal", weight: "bold")[Análise e Evolução do Prompt:]
 
-  #text(style: "normal")[A instrução de "justificar com evidências concretas" foi fundamental — sem ela, o modelo gerava avaliações teóricas sobre como um sistema deste tipo "deveria" comportar-se. O "Bom" em _Functional Suitability_ é sustentado pelos 173 testes passados; o "Bom" em _Security_ pela verificação criptográfica JWT via JWKS implementada com JJWT 0.12.6 e pelo _logging_ estruturado sem dados pessoais. Esta abordagem torna a avaliação auditável — qualquer afirmação tem um artefacto de suporte identificável.]
+  #text(style: "normal")[A instrução de "justificar com evidências concretas" foi fundamental — sem ela, o modelo gerava avaliações teóricas sobre como um sistema deste tipo "deveria" comportar-se. O "Bom" em _Functional Suitability_ é sustentado pelos 174 testes passados; o "Bom" em _Security_ pela verificação criptográfica JWT via JWKS implementada com JJWT 0.12.6 e pelo _logging_ estruturado sem dados pessoais. Esta abordagem torna a avaliação auditável — qualquer afirmação tem um artefacto de suporte identificável.]
 ]
 
 == Testes de Aceitação e Verificação do SRS
@@ -5268,7 +5365,7 @@ Para cada perfil foram executados cenários de uso reais, com os _stakeholders_ 
 
 *Cenário A — _Staff_ Administrativo:* registo de um novo atleta com todos os campos, incluindo dados médicos; verificação de que a quota do mês é criada automaticamente com estado "Pendente"; marcação de pagamento com receção do recibo por e-mail; envio de notificação de cobrança a atleta com quota em atraso.
 
-*Cenário B — Treinador:* criação de treino recorrente para o escalão de Seniores; marcação de presenças num treino passado com a opção "Marcar todos Presentes"; criação de convocatória com visualização das faltas recentes de cada atleta; envio de notificação por e-mail.
+*Cenário B — Treinador:* criação de treino recorrente para o escalão de Seniores; marcação de presenças num treino passado com a opção "Marcar todos Presentes"; criação de convocatória com visualização das faltas recentes de cada atleta; envio de notificação por e-mail; registo do resultado final e sets de um jogo disputado.
 
 *Cenário C — Direção:* consulta do _dashboard_ financeiro; _download_ do relatório PDF com sumário executivo; identificação de atletas com assiduidade abaixo de 50%; gestão de contas de funcionários.
 
@@ -5276,12 +5373,11 @@ Todos os cenários foram executados com sucesso e os _stakeholders_ confirmaram 
 
 === Principais Riscos Identificados para Produção
 
-A avaliação final identificou dois pontos a mitigar antes de uma eventual transição para produção:
+A avaliação final identificou um ponto a mitigar antes de uma eventual transição para produção:
 
-+ *Dockerfile* — criar _containers_ para _deployment_ consistente e reproduzível.
 + *Paginação* nos _endpoints_ de listagem com potencial de crescimento (`/api/quotas/todas`, `/api/atletas`).
 
-Os três riscos inicialmente identificados foram entretanto resolvidos: a assinatura JWT é verificada criptograficamente via JWKS (ES256); o CORS foi externalizado para variável de ambiente via `@Value`; o `System.out.println` foi substituído por SLF4J/Logback sem exposição de dados pessoais.
+Os quatro riscos inicialmente identificados foram entretanto resolvidos: a assinatura JWT é verificada criptograficamente via JWKS (ES256); o CORS foi externalizado para variável de ambiente via `@Value`; o `System.out.println` foi substituído por SLF4J/Logback sem exposição de dados pessoais; o _deployment_ reproduzível foi assegurado com Dockerfile multi-stage e `docker-compose.yml`.
 
 #prompt-box[
   Gera os casos de teste de aceitação para os três perfis. Cada caso deve descrever um fluxo de trabalho real do clube, os passos de execução e o critério de aceitação. Foca-te nos cenários mais críticos do ponto de vista operacional.
@@ -5417,8 +5513,7 @@ O Docker reconstrói apenas as layers afetadas pelas alterações, graças à ca
   fill: (col, row) => if row == 0 { luma(230) } else if calc.odd(row) { luma(248) } else { white },
   [*Variável*], [*Componente*], [*Descrição*],
   [`SPRING_DATASOURCE_URL`], [Backend], [URL JDBC de ligação ao Supabase (connection pooler)],
-  [`SUPABASE_JWT_SECRET`], [Backend], [Segredo para verificação de tokens JWT],
-  [`SUPABASE_URL`], [Backend], [URL base do projeto Supabase],
+  [`SUPABASE_URL`], [Backend], [URL base do projeto Supabase — usado para construir o endpoint JWKS (`/auth/v1/.well-known/jwks.json`) na verificação criptográfica de tokens JWT],
   [`SUPABASE_SERVICE_ROLE_KEY`], [Backend], [Chave de serviço para operações administrativas],
   [`SPRING_MAIL_USERNAME`], [Backend], [Endereço Gmail para envio de notificações],
   [`SPRING_MAIL_PASSWORD`], [Backend], [Password de aplicação do Gmail (não a password da conta)],
@@ -5448,18 +5543,17 @@ A principal aprendizagem deste projeto é que a eficácia de um LLM é diretamen
 
 Entre os principais pontos fortes do trabalho destaca-se a coerência arquitetural da solução: a separação clara entre frontend (React + TypeScript) e backend (Spring Boot), aliada a uma base de dados relacional gerida pelo Supabase, resultou num sistema modular e de fácil manutenção. A autenticação delegada ao Supabase, com propagação de identidade via JWT, eliminou a necessidade de gerir credenciais localmente, reduzindo a superfície de ataque. A implementação de RBAC com três perfis distintos (Direção, Staff Administrativo e Treinador) refletiu fielmente os requisitos funcionais e garantiu um controlo de acesso granular e adequado ao contexto desportivo.
 
-A cobertura de testes, avaliada com JaCoCo, atingiu valores globais superiores a 70% nas instruções para os serviços centrais do sistema, com destaque para `ConvocatoriaService` e `QuotaService`. Os testes de integração com base de dados real, em vez de mocks, conferem maior fiabilidade à suíte de testes e evitam divergências entre o comportamento testado e o comportamento em produção. Os testes E2E com Playwright validaram os fluxos críticos de interação do utilizador de forma automatizada.
+A cobertura de testes, avaliada com JaCoCo, atingiu 100% de instruções nos serviços centrais do sistema — com `QuotaService` a atingir 99% — e 74% de cobertura de métodos a nível global. Os testes de integração com base de dados real, em vez de mocks, conferem maior fiabilidade à suíte de testes e evitam divergências entre o comportamento testado e o comportamento em produção. Os testes E2E com Playwright validaram os fluxos críticos de interação do utilizador de forma automatizada.
 
-Como limitações, identifica-se a cobertura reduzida dos serviços `EmailService` e `PdfService`, cujos métodos dependem de infraestrutura externa (servidor SMTP, geração de PDF) e cuja cobertura exigiria infraestrutura adicional de teste (e.g., GreenMail) com retorno prático limitado para o contexto académico. A infraestrutura de alojamento assente no plano gratuito do Supabase implica pausas automáticas por inatividade, o que pode degradar a experiência em contexto de demonstração. Por fim, a ausência de um mecanismo de refresh de token JWT constitui uma limitação de segurança que deverá ser endereçada antes de um eventual uso em produção real.
+Como limitações, identifica-se a cobertura reduzida dos serviços `EmailService` e `PdfService`, cujos métodos dependem de infraestrutura externa (servidor SMTP, geração de PDF) e cuja cobertura exigiria infraestrutura adicional de teste (e.g., GreenMail) com retorno prático limitado para o contexto académico. A infraestrutura de alojamento assente no plano gratuito do Supabase implica pausas automáticas por inatividade, o que pode degradar a experiência em contexto de demonstração.
 
 == Trabalho Futuro
 
 Com base nas limitações identificadas e na evolução natural de um sistema desta natureza, enumeram-se as seguintes direções de trabalho futuro:
 
-- *Refresh de tokens JWT:* implementar um mecanismo de renovação automática de sessão para evitar que o utilizador seja desautenticado durante sessões longas.
 - *Notificações por email:* completar a integração com um servidor SMTP em produção e validar os templates de notificação de quotas em atraso com destinatários reais.
 - *Portal do atleta:* criar uma vista dedicada ao próprio atleta, onde possa consultar as suas presenças, resultados e estado das quotas sem necessitar de mediação por parte do staff.
-- *Relatórios e exportações:* gerar relatórios em PDF ou CSV sobre presenças, resultados e cobranças, úteis para a direção do clube e para fins contabilísticos.
+- *Exportação CSV:* adicionar exportação dos dados de presenças, resultados e cobranças em formato CSV, complementando os relatórios PDF já disponíveis para a Direção.
 - *Aplicação móvel:* desenvolver um cliente móvel (e.g., React Native) para facilitar o registo de presenças em treino diretamente pelo treinador a partir do campo.
 - *Testes de carga:* avaliar o comportamento do sistema sob carga concorrente, nomeadamente nos endpoints de convocatórias e quotas, e dimensionar a infraestrutura em conformidade.
 
@@ -5511,15 +5605,15 @@ Sculley, D., Holt, G., Golovin, D. et al. (2015) 'Hidden technical debt in machi
 
 Sommerville, I. (2016) _Software engineering_ (10.ª ed.). Harlow: Pearson Education.
 
-Jones, S. et al. (2025) _JaCoCo — Java Code Coverage Library_, versão 0.8. EclEmma Project. Disponível em: https://www.jacoco.org/jacoco/trunk/doc/ [Acedido em maio de 2026].
+Hoffmann, M. e Mandrikov, E. (2025) _JaCoCo — Java Code Coverage Library_, versão 0.8. EclEmma Project. Disponível em: https://www.jacoco.org/jacoco/trunk/doc/ [Acedido em maio de 2026].
 
-Jones, T. et al. (2024) _Playwright — fast and reliable end-to-end testing for modern web apps_, versão 1.x. Microsoft. Disponível em: https://playwright.dev/docs/intro [Acedido em maio de 2026].
+Microsoft Corporation (2024) _Playwright — fast and reliable end-to-end testing for modern web apps_, versão 1.x. Disponível em: https://playwright.dev/docs/intro [Acedido em maio de 2026].
 
-Jones, T. et al. (2024) _Tailwind CSS — a utility-first CSS framework_, versão 3.x. Tailwind Labs. Disponível em: https://tailwindcss.com/docs [Acedido em maio de 2026].
+Tailwind Labs (2024) _Tailwind CSS — a utility-first CSS framework_, versão 3.x. Disponível em: https://tailwindcss.com/docs [Acedido em maio de 2026].
 
-Jones, T. et al. (2025) _TypeScript — JavaScript with syntax for types_, versão 5.x. Microsoft. Disponível em: https://www.typescriptlang.org/docs/ [Acedido em maio de 2026].
+Microsoft Corporation (2025) _TypeScript — JavaScript with syntax for types_, versão 5.x. Disponível em: https://www.typescriptlang.org/docs/ [Acedido em maio de 2026].
 
-Jones, T. et al. (2025) _Vite — next generation frontend tooling_, versão 5.x. Disponível em: https://vitejs.dev/guide/ [Acedido em maio de 2026].
+You, E. e contribuidores (2025) _Vite — next generation frontend tooling_, versão 5.x. Disponível em: https://vitejs.dev/guide/ [Acedido em maio de 2026].
 
 Oracle Corporation (2023) _Java SE 21 documentation_. Disponível em: https://docs.oracle.com/en/java/javase/21/ [Acedido em maio de 2026].
 
@@ -5607,6 +5701,3 @@ Visser, J. et al. (2016) _Building maintainable software, Java edition_. Sebasto
 
 
 #attachment(caption: "Logo da Universidade do Minho", image("images/uminho.png"))
-
-
-m

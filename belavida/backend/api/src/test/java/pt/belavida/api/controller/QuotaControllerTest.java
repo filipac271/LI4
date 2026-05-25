@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import pt.belavida.api.model.EstadoQuota;
 import pt.belavida.api.model.Quota;
 import pt.belavida.api.service.EmailService;
 import pt.belavida.api.service.QuotaService;
@@ -66,7 +67,7 @@ class QuotaControllerTest {
     @WithMockUser(roles = "STAFF")
     @DisplayName("GET /api/quotas/pendentes — STAFF devolve 200 com lista")
     void listarPendentes_comStaff_200() throws Exception {
-        Quota q = new Quota(); q.setEstado("pendente"); q.setValor(20.0);
+        Quota q = new Quota(); q.setEstado(EstadoQuota.pendente); q.setValor(pt.belavida.api.BusinessConstants.QUOTA_VALOR_PADRAO);
         when(quotaService.listarPendentes()).thenReturn(List.of(q));
 
         mockMvc.perform(get("/api/quotas/pendentes"))
@@ -91,7 +92,7 @@ class QuotaControllerTest {
     @WithMockUser(roles = "STAFF")
     @DisplayName("GET /api/quotas/atleta/{id} — STAFF devolve 200 com histórico")
     void listarPorAtleta_comStaff_200() throws Exception {
-        Quota q = new Quota(); q.setEstado("paga");
+        Quota q = new Quota(); q.setEstado(EstadoQuota.paga);
         when(quotaService.listarPorAtleta(any())).thenReturn(List.of(q));
 
         mockMvc.perform(get("/api/quotas/atleta/{id}", UUID.randomUUID()))
@@ -116,7 +117,7 @@ class QuotaControllerTest {
     @WithMockUser(roles = "STAFF")
     @DisplayName("POST /api/quotas — STAFF cria quota e devolve 201")
     void criar_comStaff_201() throws Exception {
-        Quota nova = new Quota(); nova.setEstado("pendente"); nova.setValor(25.0);
+        Quota nova = new Quota(); nova.setEstado(EstadoQuota.pendente); nova.setValor(25.0);
         when(quotaService.criar(any(), any(), any())).thenReturn(nova);
 
         mockMvc.perform(post("/api/quotas")
@@ -145,7 +146,7 @@ class QuotaControllerTest {
     @WithMockUser(roles = "STAFF")
     @DisplayName("POST /api/quotas/pagar — STAFF marca quota como paga e devolve 200")
     void marcarPaga_comStaff_200() throws Exception {
-        Quota paga = new Quota(); paga.setEstado("paga");
+        Quota paga = new Quota(); paga.setEstado(EstadoQuota.paga);
         when(quotaService.marcarPaga(any())).thenReturn(paga);
 
         mockMvc.perform(post("/api/quotas/pagar")
@@ -174,7 +175,7 @@ class QuotaControllerTest {
     @WithMockUser(roles = "STAFF")
     @DisplayName("POST /api/quotas/{id}/notificar — STAFF devolve 200")
     void notificar_comStaff_200() throws Exception {
-        Quota q = new Quota(); q.setEstado("pendente");
+        Quota q = new Quota(); q.setEstado(EstadoQuota.pendente);
         when(quotaService.registarNotificacao(any())).thenReturn(q);
 
         mockMvc.perform(post("/api/quotas/{id}/notificar", UUID.randomUUID()))

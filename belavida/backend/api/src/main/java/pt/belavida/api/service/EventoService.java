@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Escalao;
 import pt.belavida.api.model.Evento;
+import pt.belavida.api.model.TipoEvento;
 import pt.belavida.api.repository.EscalaoRepository;
 import pt.belavida.api.repository.EventoRepository;
 import java.time.LocalDate;
@@ -29,7 +30,7 @@ public class EventoService {
         return eventoRepository.findByDataAfterOrderByDataAsc(LocalDate.now());
     }
 
-    public List<Evento> listarPorTipo(String tipo) {
+    public List<Evento> listarPorTipo(TipoEvento tipo) {
         return eventoRepository.findByTipo(tipo);
     }
 
@@ -38,7 +39,7 @@ public class EventoService {
         if (evento.getData().isBefore(LocalDate.now())) {
             throw new IllegalArgumentException("Não é possível criar um evento no passado.");
         }
-        if (!evento.getTipo().equals("treino") && !evento.getTipo().equals("jogo")) {
+        if (evento.getTipo() == null) {
             throw new IllegalArgumentException("Tipo de evento inválido. Use 'treino' ou 'jogo'.");
         }
         if (evento.getEscalao() == null || evento.getEscalao().getId() == null) {

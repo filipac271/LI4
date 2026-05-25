@@ -121,7 +121,7 @@ A usabilidade no sentido clássico aplica-se à interface de utilizador (fronten
 ### 5.1 Maturity
 
 - **Validação defensiva** em todos os services: entidades inexistentes lançam `IllegalArgumentException` capturada nos controllers com resposta 400 estruturada — sem stack traces expostos ao cliente
-- **`QuotaScheduler.gerarQuotasMensais()`** tem try/catch explícito para o caso de quota já existir, impedindo que um erro de duplicado no arranque quebre a aplicação inteira
+- **`QuotaScheduler.gerarQuotasMensais()`** tem try/catch em dois níveis: nível interno para quotas duplicadas (continua para os restantes atletas), nível externo para falhas de base de dados ou infra-estrutura — erros fatais são registados com `log.error` sem derrubar a aplicação
 - **`@PostConstruct`** garante que quotas do mês actual existem desde o arranque — resiliência face a reinicios no início do mês
 
 ### 5.2 Fault Tolerance
@@ -130,15 +130,17 @@ A usabilidade no sentido clássico aplica-se à interface de utilizador (fronten
 |---|---|
 | Entidade inexistente | `IllegalArgumentException` → HTTP 400 com mensagem descritiva |
 | Token JWT malformado | Try/catch em `JwtAuthFilter` → pedido prossegue sem autenticação → Spring Security rejeita com 401 |
-| Quota duplicada no scheduler | Catch silencioso → restantes atletas processados normalmente |
-| SMTP indisponível | Sem retry; falha silenciosa (EmailService não tem gestão de erros robusta) |
+| Chave pública JWT indisponível (Supabase inacessível no arranque) | `JwtAuthFilter` devolve HTTP 503 Service Unavailable a todos os pedidos — falha explícita e detectável em vez de comportamento implícito |
+| Quota duplicada no scheduler | Catch interno → restantes atletas processados normalmente |
+| Falha de BD ou infra no scheduler | Catch externo → erro registado com `log.error`; aplicação não é derrubada |
+| SMTP indisponível | `EmailService` regista o erro com `log.error` e lança `RuntimeException` — sem retry; falha visível nos logs |
 | PDF gerado com lista vazia | `PdfService` recebe lista vazia e gera PDF — comportamento indefinido se a biblioteca lançar excepção |
 
 ### 5.3 Recoverability
 
 A aplicação é stateless: um reinício não perde estado de sessão. A recuperação de falhas depende da disponibilidade da base de dados PostgreSQL (externa, Supabase).
 
-**Limitação:** Não existe mecanismo de dead-letter ou fila de retry para emails falhados. Uma falha de SMTP resulta em perda silenciosa da notificação.
+**Limitação:** Não existe mecanismo de dead-letter ou fila de retry para emails falhados. Uma falha de SMTP é registada nos logs e propagada como `RuntimeException`, tornando a falha visível ao operador, mas sem recuperação automática.
 
 ---
 
@@ -150,12 +152,15 @@ A aplicação é stateless: um reinício não perde estado de sessão. A recuper
 
 - **JWT Supabase:** os tokens são emitidos e assinados pelo Supabase com o algoritmo ES256 (ECDSA P-256); o backend verifica criptograficamente a assinatura obtendo a chave pública EC do endpoint JWKS do Supabase (`/auth/v1/.well-known/jwks.json`) no arranque da aplicação
 - **Implementação:** `JwtAuthFilter` usa JJWT 0.12.6 com `Jwts.parser().verifyWith(PublicKey)` — tokens forjados são rejeitados com `JwtException` antes de qualquer acesso à base de dados
+- **Indisponibilidade do JWKS:** se o Supabase não estiver acessível no arranque, o filtro devolve HTTP 503 a todos os pedidos, impedindo que a API opere sem verificação de assinatura
+- **Mensagens de erro de autenticação externa:** erros devolvidos pelo Supabase Auth (`/auth/v1/admin/users`) são registados internamente com `log.warn` e não expostos ao cliente — a resposta ao cliente é uma mensagem genérica sem detalhes do sistema externo
 
 ### 6.2 Integrity
 
 - **CSRF desactivado:** adequado para APIs stateless com autenticação por token (sem cookies de sessão)
 - **Validação de input de negócio:** NIF único, CC único, limite de convocatórias — impede inconsistências de dados
-- **Sem validação de formato** no corpo dos pedidos (não usa `@Valid`/`@NotNull` nas DTOs) — dados malformados podem atingir a camada de serviço
+- **Validação de campos obrigatórios nos controllers:** campos críticos dos pedidos (`atletaId`, `periodo`, `idQuota`, `atletaIds`) são verificados explicitamente antes de serem processados — pedidos com campos ausentes devolvem HTTP 400 com mensagem descritiva
+- **Sem validação de formato genérica** no corpo dos pedidos (não usa `@Valid`/`@NotNull` nas DTOs) — a validação é manual e pontual; dados malformados fora dos campos críticos podem ainda atingir a camada de serviço
 
 ### 6.3 Authenticity
 

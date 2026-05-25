@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
+import pt.belavida.api.model.PerfilUtilizador;
 import pt.belavida.api.model.Utilizador;
 import pt.belavida.api.repository.UtilizadorRepository;
 
@@ -48,7 +49,7 @@ class UtilizadorServiceTest {
         utilizadorFixture.setId(utilizadorId);
         utilizadorFixture.setNome("Carlos Mota");
         utilizadorFixture.setEmail("carlos@belavida.pt");
-        utilizadorFixture.setPerfil("staff");
+        utilizadorFixture.setPerfil(PerfilUtilizador.staff);
         utilizadorFixture.setAtivo(true);
 
         // Injetar o RestTemplate mock e as propriedades @Value via ReflectionTestUtils
@@ -85,7 +86,7 @@ class UtilizadorServiceTest {
 
         Utilizador resultado = utilizadorService.criar("Carlos Mota", "carlos@belavida.pt", "pass123", "staff");
 
-        assertThat(resultado.getPerfil()).isEqualTo("staff");
+        assertThat(resultado.getPerfil()).isEqualTo(PerfilUtilizador.staff);
         assertThat(resultado.getAtivo()).isTrue();
         assertThat(resultado.getEmail()).isEqualTo("carlos@belavida.pt");
         verify(utilizadorRepository).save(any(Utilizador.class));
@@ -102,7 +103,7 @@ class UtilizadorServiceTest {
 
         Utilizador resultado = utilizadorService.criar("Rui Treinador", "rui@belavida.pt", "pass", "treinador");
 
-        assertThat(resultado.getPerfil()).isEqualTo("treinador");
+        assertThat(resultado.getPerfil()).isEqualTo(PerfilUtilizador.treinador);
     }
 
     @Test
@@ -137,12 +138,12 @@ class UtilizadorServiceTest {
     void criar_supabaseErro_lancaExcecao() {
         when(utilizadorRepository.existsByEmail(any())).thenReturn(false);
         when(restTemplate.exchange(anyString(), eq(HttpMethod.POST), any(), any(ParameterizedTypeReference.class)))
-            .thenThrow(new HttpClientErrorException(HttpStatus.UNPROCESSABLE_ENTITY, "email already exists"));
+            .thenThrow(new HttpClientErrorException(HttpStatus.INTERNAL_SERVER_ERROR, "unexpected error"));
 
         assertThatThrownBy(() ->
             utilizadorService.criar("X", "x@x.pt", "pass", "staff"))
             .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("Erro ao criar conta no Supabase");
+            .hasMessageContaining("Não foi possível criar a conta");
 
         verify(utilizadorRepository, never()).save(any());
     }

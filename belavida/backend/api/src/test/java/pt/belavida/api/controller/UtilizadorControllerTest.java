@@ -10,6 +10,7 @@ import org.springframework.http.MediaType;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import pt.belavida.api.model.PerfilUtilizador;
 import pt.belavida.api.model.Utilizador;
 import pt.belavida.api.service.EmailService;
 import pt.belavida.api.service.UtilizadorService;
@@ -62,7 +63,7 @@ class UtilizadorControllerTest {
     @WithMockUser(roles = "DIRETOR")
     @DisplayName("GET /api/utilizadores — DIRETOR devolve 200 com lista")
     void listar_comDiretor_200() throws Exception {
-        Utilizador u = new Utilizador(); u.setNome("Admin"); u.setPerfil("staff");
+        Utilizador u = new Utilizador(); u.setNome("Admin"); u.setPerfil(PerfilUtilizador.staff);
         when(utilizadorService.listar()).thenReturn(List.of(u));
 
         mockMvc.perform(get("/api/utilizadores"))
@@ -89,7 +90,7 @@ class UtilizadorControllerTest {
         Utilizador novo = new Utilizador();
         novo.setId(UUID.randomUUID());
         novo.setNome("Carlos");
-        novo.setPerfil("staff");
+        novo.setPerfil(PerfilUtilizador.staff);
         when(utilizadorService.criar(any(), any(), any(), any())).thenReturn(novo);
 
         mockMvc.perform(post("/api/utilizadores")

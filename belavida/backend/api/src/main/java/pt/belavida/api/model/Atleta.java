@@ -1,6 +1,9 @@
 package pt.belavida.api.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.util.UUID;
 
@@ -12,21 +15,27 @@ public class Atleta {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @NotBlank
     @Column(nullable = false)
     private String nome;
 
+    @NotNull
     @Column(name = "data_nascimento", nullable = false)
     private LocalDate dataNascimento;
 
+    @NotBlank
     @Column(nullable = false, unique = true)
     private String cc;
 
+    @NotBlank
     @Column(nullable = false, unique = true)
     private String nif;
 
+    @Email @NotBlank
     @Column(nullable = false)
     private String email;
 
+    @NotBlank
     @Column(name = "contacto_emergencia", nullable = false)
     private String contactoEmergencia;
 
