@@ -33,10 +33,11 @@ public class ConvocatoriaController {
     public ResponseEntity<?> registarEmLote(@PathVariable UUID id,
                                              @RequestBody Map<String, List<String>> body) {
         try {
-            List<UUID> atletaIds = body.get("atletaIds")
-                .stream()
-                .map(UUID::fromString)
-                .toList();
+            List<String> ids = body.get("atletaIds");
+            if (ids == null || ids.isEmpty()) {
+                return ResponseEntity.badRequest().body("Lista de atletas é obrigatória.");
+            }
+            List<UUID> atletaIds = ids.stream().map(UUID::fromString).toList();
             convocatoriaService.registarEmLote(id, atletaIds);
             return ResponseEntity.ok("Convocatória registada com sucesso.");
         } catch (IllegalArgumentException e) {

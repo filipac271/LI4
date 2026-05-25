@@ -2,7 +2,9 @@ package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.belavida.api.BusinessConstants;
 import pt.belavida.api.model.Atleta;
+import pt.belavida.api.model.EstadoQuota;
 import pt.belavida.api.model.Escalao;
 import pt.belavida.api.model.Evento;
 import pt.belavida.api.repository.AtletaRepository;
@@ -69,8 +71,8 @@ public class AtletaService {
         Quota quota = new Quota();
         quota.setAtleta(novoAtleta);
         quota.setPeriodo(periodo);
-        quota.setValor(20.0);
-        quota.setEstado("pendente");
+        quota.setValor(BusinessConstants.QUOTA_VALOR_PADRAO);
+        quota.setEstado(EstadoQuota.pendente);
         quota.setCriadoEm(LocalDate.now());
         quotaRepository.save(quota);
 

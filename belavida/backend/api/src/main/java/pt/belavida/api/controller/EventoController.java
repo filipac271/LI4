@@ -1,5 +1,6 @@
 package pt.belavida.api.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +45,7 @@ public class EventoController {
 
     // POST /api/eventos → criar novo evento
     @PostMapping
-    public ResponseEntity<?> criar(@RequestBody Evento evento) {
+    public ResponseEntity<?> criar(@Valid @RequestBody Evento evento) {
         try {
             Evento novo = eventoService.criar(evento);
             return ResponseEntity.status(HttpStatus.CREATED).body(novo);
@@ -55,7 +56,7 @@ public class EventoController {
 
     // PUT /api/eventos/{id} → atualizar evento
     @PutMapping("/{id}")
-    public ResponseEntity<?> atualizar(@PathVariable UUID id, @RequestBody Evento evento) {
+    public ResponseEntity<?> atualizar(@PathVariable UUID id, @Valid @RequestBody Evento evento) {
         try {
             Evento atualizado = eventoService.atualizar(id, evento);
             return ResponseEntity.ok(atualizado);

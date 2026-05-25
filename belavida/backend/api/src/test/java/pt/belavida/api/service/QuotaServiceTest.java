@@ -9,6 +9,8 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pt.belavida.api.model.Atleta;
 import pt.belavida.api.model.Convocatoria;
+import pt.belavida.api.model.EstadoPresenca;
+import pt.belavida.api.model.EstadoQuota;
 import pt.belavida.api.model.Presenca;
 import pt.belavida.api.model.Quota;
 import pt.belavida.api.repository.AtletaRepository;
@@ -63,17 +65,17 @@ class QuotaServiceTest {
     @Test
     @DisplayName("listarPendentes — devolve quotas pendentes e em atraso")
     void listarPendentes_devolvePendentesEAtraso() {
-        Quota pendente = quotaComEstado("pendente");
-        Quota atraso   = quotaComEstado("atraso");
+        Quota pendente = quotaComEstado(EstadoQuota.pendente);
+        Quota atraso   = quotaComEstado(EstadoQuota.atraso);
 
-        when(quotaRepository.findByEstado("pendente")).thenReturn(new ArrayList<>(List.of(pendente)));
-        when(quotaRepository.findByEstado("atraso")).thenReturn(new ArrayList<>(List.of(atraso)));
+        when(quotaRepository.findByEstado(EstadoQuota.pendente)).thenReturn(new ArrayList<>(List.of(pendente)));
+        when(quotaRepository.findByEstado(EstadoQuota.atraso)).thenReturn(new ArrayList<>(List.of(atraso)));
 
         List<Quota> resultado = quotaService.listarPendentes();
 
         assertThat(resultado).hasSize(2)
             .extracting(Quota::getEstado)
-            .containsExactlyInAnyOrder("pendente", "atraso");
+            .containsExactlyInAnyOrder(EstadoQuota.pendente, EstadoQuota.atraso);
     }
 
     @Test
@@ -89,15 +91,15 @@ class QuotaServiceTest {
     @Test
     @DisplayName("marcarAtrasosAnteriores — atualiza quotas pendentes de períodos anteriores para atraso")
     void marcarAtrasosAnteriores_atualizaEstado() {
-        Quota q1 = quotaComEstado("pendente");
-        Quota q2 = quotaComEstado("pendente");
-        when(quotaRepository.findByEstadoAndPeriodoLessThan("pendente", "2026-05"))
+        Quota q1 = quotaComEstado(EstadoQuota.pendente);
+        Quota q2 = quotaComEstado(EstadoQuota.pendente);
+        when(quotaRepository.findByEstadoAndPeriodoLessThan(EstadoQuota.pendente, "2026-05"))
             .thenReturn(List.of(q1, q2));
 
         quotaService.marcarAtrasosAnteriores("2026-05");
 
-        assertThat(q1.getEstado()).isEqualTo("atraso");
-        assertThat(q2.getEstado()).isEqualTo("atraso");
+        assertThat(q1.getEstado()).isEqualTo(EstadoQuota.atraso);
+        assertThat(q2.getEstado()).isEqualTo(EstadoQuota.atraso);
         verify(quotaRepository).saveAll(any());
     }
 
@@ -117,14 +119,14 @@ class QuotaServiceTest {
     @Test
     @DisplayName("listarPorAtleta — devolve histórico de quotas do atleta")
     void listarPorAtleta_atletaExiste_devolveLista() {
-        Quota q = quotaComEstado("paga");
+        Quota q = quotaComEstado(EstadoQuota.paga);
         when(atletaRepository.findById(atletaId)).thenReturn(Optional.of(atletaFixture));
         when(quotaRepository.findByAtleta(atletaFixture)).thenReturn(List.of(q));
 
         List<Quota> resultado = quotaService.listarPorAtleta(atletaId);
 
         assertThat(resultado).hasSize(1);
-        assertThat(resultado.get(0).getEstado()).isEqualTo("paga");
+        assertThat(resultado.get(0).getEstado()).isEqualTo(EstadoQuota.paga);
     }
 
     @Test
@@ -148,14 +150,14 @@ class QuotaServiceTest {
 
         Quota resultado = quotaService.criar(atletaId, "2026-05", 25.0);
 
-        assertThat(resultado.getEstado()).isEqualTo("pendente");
+        assertThat(resultado.getEstado()).isEqualTo(EstadoQuota.pendente);
         assertThat(resultado.getValor()).isEqualTo(25.0);
         assertThat(resultado.getPeriodo()).isEqualTo("2026-05");
         assertThat(resultado.getCriadoEm()).isEqualTo(LocalDate.now());
     }
 
     @Test
-    @DisplayName("criar — usa valor padrão 20.0 quando valor é null")
+    @DisplayName("criar — usa valor padrão quando valor é null")
     void criar_valorNull_usaValorPadrao() {
         when(atletaRepository.findById(atletaId)).thenReturn(Optional.of(atletaFixture));
         when(quotaRepository.existsByAtletaAndPeriodo(any(), any())).thenReturn(false);
@@ -163,7 +165,7 @@ class QuotaServiceTest {
 
         Quota resultado = quotaService.criar(atletaId, "2026-05", null);
 
-        assertThat(resultado.getValor()).isEqualTo(20.0);
+        assertThat(resultado.getValor()).isEqualTo(pt.belavida.api.BusinessConstants.QUOTA_VALOR_PADRAO);
     }
 
     @Test
@@ -192,7 +194,7 @@ class QuotaServiceTest {
     @Test
     @DisplayName("marcarPaga — altera estado para paga e envia email com recibo")
     void marcarPaga_quotaPendente_marcaEEnviaEmail() {
-        Quota quota = quotaComEstado("pendente");
+        Quota quota = quotaComEstado(EstadoQuota.pendente);
         quota.setAtleta(atletaFixture);
         quota.setPeriodo("2026-04");
         quota.setValor(20.0);
@@ -202,7 +204,7 @@ class QuotaServiceTest {
 
         Quota resultado = quotaService.marcarPaga(quotaId);
 
-        assertThat(resultado.getEstado()).isEqualTo("paga");
+        assertThat(resultado.getEstado()).isEqualTo(EstadoQuota.paga);
         assertThat(resultado.getDataPagamento()).isEqualTo(LocalDate.now());
         verify(emailService).enviarRecibo(
             eq("ana@belavida.pt"),
@@ -217,14 +219,14 @@ class QuotaServiceTest {
     @Test
     @DisplayName("marcarPaga — também marca quota em atraso como paga")
     void marcarPaga_quotaEmAtraso_marcaComoPaga() {
-        Quota quota = quotaComEstado("atraso");
+        Quota quota = quotaComEstado(EstadoQuota.atraso);
         quota.setAtleta(atletaFixture);
         when(quotaRepository.findById(quotaId)).thenReturn(Optional.of(quota));
         when(quotaRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         Quota resultado = quotaService.marcarPaga(quotaId);
 
-        assertThat(resultado.getEstado()).isEqualTo("paga");
+        assertThat(resultado.getEstado()).isEqualTo(EstadoQuota.paga);
     }
 
     @Test
@@ -240,7 +242,7 @@ class QuotaServiceTest {
     @Test
     @DisplayName("marcarPaga — lança exceção quando quota já está paga")
     void marcarPaga_quotaJaPaga_lancaExcecao() {
-        Quota quota = quotaComEstado("paga");
+        Quota quota = quotaComEstado(EstadoQuota.paga);
         when(quotaRepository.findById(quotaId)).thenReturn(Optional.of(quota));
 
         assertThatThrownBy(() -> quotaService.marcarPaga(quotaId))
@@ -256,7 +258,7 @@ class QuotaServiceTest {
     @Test
     @DisplayName("registarNotificacao — envia email e regista data de notificação")
     void registarNotificacao_quotaExiste_enviaEmail() {
-        Quota quota = quotaComEstado("pendente");
+        Quota quota = quotaComEstado(EstadoQuota.pendente);
         quota.setAtleta(atletaFixture);
         quota.setPeriodo("2026-04");
 
@@ -284,8 +286,8 @@ class QuotaServiceTest {
     @Test
     @DisplayName("gerarRelatorioPerformance — calcula assiduidade corretamente e gera PDF")
     void gerarRelatorioPerformance_comDados_calculaEGeraPdf() {
-        Presenca presente = new Presenca(); presente.setEstado("presente");
-        Presenca faltou   = new Presenca(); faltou.setEstado("faltou");
+        Presenca presente = new Presenca(); presente.setEstado(EstadoPresenca.presente);
+        Presenca faltou   = new Presenca(); faltou.setEstado(EstadoPresenca.falta);
 
         when(atletaRepository.findByAtivo(true)).thenReturn(List.of(atletaFixture));
         when(presencaRepository.findByAtleta(atletaFixture)).thenReturn(List.of(presente, faltou));
@@ -323,8 +325,8 @@ class QuotaServiceTest {
     @Test
     @DisplayName("gerarRelatorioMensal — filtra quotas pelo período e gera PDF")
     void gerarRelatorioMensal_comQuotas_filtraPeriodoEGeraPdf() {
-        Quota q1 = quotaComEstado("paga");   q1.setAtleta(atletaFixture); q1.setPeriodo("2026-04");
-        Quota q2 = quotaComEstado("pendente"); q2.setAtleta(atletaFixture); q2.setPeriodo("2026-03");
+        Quota q1 = quotaComEstado(EstadoQuota.paga);   q1.setAtleta(atletaFixture); q1.setPeriodo("2026-04");
+        Quota q2 = quotaComEstado(EstadoQuota.pendente); q2.setAtleta(atletaFixture); q2.setPeriodo("2026-03");
 
         when(quotaRepository.findAll()).thenReturn(List.of(q1, q2));
         when(pdfService.gerarRelatorioFinanceiro(eq("2026-04"), any())).thenReturn(new byte[]{5});
@@ -348,11 +350,11 @@ class QuotaServiceTest {
 
     // ------------------------------------------------------------------ helpers
 
-    private Quota quotaComEstado(String estado) {
+    private Quota quotaComEstado(EstadoQuota estado) {
         Quota q = new Quota();
         q.setId(quotaId);
         q.setEstado(estado);
-        q.setValor(20.0);
+        q.setValor(pt.belavida.api.BusinessConstants.QUOTA_VALOR_PADRAO);
         q.setPeriodo("2026-04");
         return q;
     }

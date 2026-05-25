@@ -3,7 +3,7 @@ package pt.belavida.api.service;
 import org.springframework.stereotype.Service;
 import pt.belavida.api.model.Escalao;
 import pt.belavida.api.repository.EscalaoRepository;
-import java.time.OffsetDateTime;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -22,7 +22,7 @@ public class EscalaoService {
 
     public Escalao criar(Escalao escalao) {
         escalao.setAtivo(true);
-        escalao.setCriadoEm(OffsetDateTime.now());
+        escalao.setCriadoEm(LocalDate.now());
         return escalaoRepository.save(escalao);
     }
 

@@ -1,5 +1,6 @@
 package pt.belavida.api.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -43,7 +44,7 @@ public class AtletaController {
 
     // POST /api/atletas → registar novo atleta
     @PostMapping
-    public ResponseEntity<?> registar(@RequestBody Atleta atleta) {
+    public ResponseEntity<?> registar(@Valid @RequestBody Atleta atleta) {
         try {
             Atleta novo = atletaService.registar(atleta);
             return ResponseEntity.status(HttpStatus.CREATED).body(novo);
@@ -54,7 +55,7 @@ public class AtletaController {
 
     // PUT /api/atletas/{id} → atualizar atleta
     @PutMapping("/{id}")
-    public ResponseEntity<?> atualizar(@PathVariable UUID id, @RequestBody Atleta atleta) {
+    public ResponseEntity<?> atualizar(@PathVariable UUID id, @Valid @RequestBody Atleta atleta) {
         try {
             Atleta atualizado = atletaService.atualizar(id, atleta);
             return ResponseEntity.ok(atualizado);

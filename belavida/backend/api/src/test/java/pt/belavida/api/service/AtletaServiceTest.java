@@ -152,8 +152,8 @@ class AtletaServiceTest {
         ArgumentCaptor<Quota> quotaCaptor = ArgumentCaptor.forClass(Quota.class);
         verify(quotaRepository).save(quotaCaptor.capture());
         Quota quota = quotaCaptor.getValue();
-        assertThat(quota.getEstado()).isEqualTo("pendente");
-        assertThat(quota.getValor()).isEqualTo(20.0);
+        assertThat(quota.getEstado()).isEqualTo(pt.belavida.api.model.EstadoQuota.pendente);
+        assertThat(quota.getValor()).isEqualTo(pt.belavida.api.BusinessConstants.QUOTA_VALOR_PADRAO);
         assertThat(quota.getPeriodo()).matches("\\d{4}-\\d{2}");
     }
 

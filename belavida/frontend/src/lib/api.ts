@@ -4,8 +4,6 @@ const API_URL = import.meta.env.VITE_API_URL;
 
 const getAuthHeader = async (): Promise<Record<string, string>> => {
   const { data: { session } } = await supabase.auth.getSession();
-  
-  console.log("Sessão atual:", session ? "Existe" : "NULA", session?.access_token);
 
   if (session?.access_token) {
     return {

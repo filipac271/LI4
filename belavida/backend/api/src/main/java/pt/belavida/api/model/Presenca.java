@@ -22,8 +22,9 @@ public class Presenca {
     @JoinColumn(name = "atleta_id", nullable = false)
     private Atleta atleta;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String estado;
+    private EstadoPresenca estado;
 
     private String justificacao;
 
@@ -40,8 +41,8 @@ public class Presenca {
     public Atleta getAtleta() { return atleta; }
     public void setAtleta(Atleta atleta) { this.atleta = atleta; }
 
-    public String getEstado() { return estado; }
-    public void setEstado(String estado) { this.estado = estado; }
+    public EstadoPresenca getEstado() { return estado; }
+    public void setEstado(EstadoPresenca estado) { this.estado = estado; }
 
     public String getJustificacao() { return justificacao; }
     public void setJustificacao(String justificacao) { this.justificacao = justificacao; }

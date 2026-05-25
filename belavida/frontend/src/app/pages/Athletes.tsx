@@ -27,25 +27,22 @@ export const AthletesPage = () => {
   const [atletas, setAtletas] = React.useState<Atleta[]>([]);
   const [loading, setLoading] = React.useState(true);
 
-  // Carregar atletas do backend
   React.useEffect(() => {
+    let cancelled = false;
     const carregar = async () => {
       try {
         setLoading(true);
-        if (filter === 'active') {
-          const data = await api.get('/api/atletas');
-          setAtletas(data);
-        } else {
-          const data = await api.get('/api/atletas/inativos');
-          setAtletas(data);
-        }
+        const endpoint = filter === 'active' ? '/api/atletas' : '/api/atletas/inativos';
+        const data = await api.get(endpoint);
+        if (!cancelled) setAtletas(data);
       } catch (err) {
-        console.error('Erro ao carregar atletas:', err);
+        if (!cancelled) console.error('Erro ao carregar atletas:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     carregar();
+    return () => { cancelled = true; };
   }, [filter]);
 
   const desativar = async (id: string, nome: string) => {

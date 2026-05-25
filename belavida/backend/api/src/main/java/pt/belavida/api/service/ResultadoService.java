@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Evento;
 import pt.belavida.api.model.Resultado;
+import pt.belavida.api.model.TipoEvento;
 import pt.belavida.api.model.SetJogo;
 import pt.belavida.api.repository.EventoRepository;
 import pt.belavida.api.repository.ResultadoRepository;
@@ -46,7 +47,7 @@ public class ResultadoService {
         Evento evento = eventoRepository.findById(eventoId)
         .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
               
-        if (!evento.getTipo().equals("jogo")) {
+        if (evento.getTipo() != TipoEvento.jogo) {
         throw new IllegalArgumentException("Só é possível registar resultados em jogos.");
         }
 

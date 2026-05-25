@@ -2,7 +2,9 @@ package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.belavida.api.BusinessConstants;
 import pt.belavida.api.model.Atleta;
+import pt.belavida.api.model.TipoEvento;
 import pt.belavida.api.model.Convocatoria;
 import pt.belavida.api.model.Evento;
 import pt.belavida.api.repository.AtletaRepository;
@@ -47,12 +49,12 @@ public class ConvocatoriaService {
         Evento evento = eventoRepository.findById(eventoId)
             .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
 
-        if (!evento.getTipo().equals("jogo")) {
+        if (evento.getTipo() != TipoEvento.jogo) {
             throw new IllegalArgumentException("Só é possível criar convocatórias para jogos oficiais.");
         }
 
-        if (atletaIds.size() > 14) {
-            throw new IllegalArgumentException("Não é possível convocar mais de 14 atletas.");
+        if (atletaIds.size() > BusinessConstants.CONVOCATORIA_MAX_ATLETAS) {
+            throw new IllegalArgumentException("Não é possível convocar mais de " + BusinessConstants.CONVOCATORIA_MAX_ATLETAS + " atletas.");
         }
 
         List<Convocatoria> existentes = convocatoriaRepository.findByEvento(evento);

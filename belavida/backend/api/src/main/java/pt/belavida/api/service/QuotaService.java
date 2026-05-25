@@ -2,7 +2,10 @@ package pt.belavida.api.service;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import pt.belavida.api.BusinessConstants;
 import pt.belavida.api.model.Atleta;
+import pt.belavida.api.model.EstadoPresenca;
+import pt.belavida.api.model.EstadoQuota;
 import pt.belavida.api.model.Convocatoria;
 import pt.belavida.api.model.Presenca;
 import pt.belavida.api.model.Quota;
@@ -41,16 +44,16 @@ public class QuotaService {
 
     @Transactional(readOnly = true)
     public List<Quota> listarPendentes() {
-        List<Quota> pendentes = quotaRepository.findByEstado("pendente");
-        List<Quota> atraso = quotaRepository.findByEstado("atraso");
+        List<Quota> pendentes = quotaRepository.findByEstado(EstadoQuota.pendente);
+        List<Quota> atraso = quotaRepository.findByEstado(EstadoQuota.atraso);
         pendentes.addAll(atraso);
         return pendentes;
     }
 
     @Transactional
     public void marcarAtrasosAnteriores(String periodoAtual) {
-        List<Quota> emAtraso = quotaRepository.findByEstadoAndPeriodoLessThan("pendente", periodoAtual);
-        emAtraso.forEach(q -> q.setEstado("atraso"));
+        List<Quota> emAtraso = quotaRepository.findByEstadoAndPeriodoLessThan(EstadoQuota.pendente, periodoAtual);
+        emAtraso.forEach(q -> q.setEstado(EstadoQuota.atraso));
         quotaRepository.saveAll(emAtraso);
     }
 
@@ -72,8 +75,8 @@ public class QuotaService {
         Quota quota = new Quota();
         quota.setAtleta(atleta);
         quota.setPeriodo(periodo);
-        quota.setValor(valor != null ? valor : 20.0);
-        quota.setEstado("pendente");
+        quota.setValor(valor != null ? valor : BusinessConstants.QUOTA_VALOR_PADRAO);
+        quota.setEstado(EstadoQuota.pendente);
         quota.setCriadoEm(LocalDate.now());
 
         return quotaRepository.save(quota);
@@ -84,11 +87,11 @@ public class QuotaService {
         Quota quota = quotaRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Quota não encontrada."));
     
-        if (quota.getEstado().equals("paga")) {
+        if (quota.getEstado() == EstadoQuota.paga) {
             throw new IllegalArgumentException("Esta quota já se encontra paga.");
         }
-    
-        quota.setEstado("paga");
+
+        quota.setEstado(EstadoQuota.paga);
         quota.setDataPagamento(LocalDate.now());
         Quota quotaAtualizada = quotaRepository.save(quota);
     
@@ -138,7 +141,7 @@ public class QuotaService {
                 List<Presenca> presencas = presencaRepository.findByAtleta(a);
                 long total = presencas.size();
                 long presentes = presencas.stream()
-                    .filter(p -> p.getEstado().equals("presente")).count();
+                    .filter(p -> p.getEstado() == EstadoPresenca.presente).count();
                 int assiduidade = total == 0 ? 0 : (int) Math.round((double) presentes / total * 100);
                 List<Convocatoria> convocatorias = convocatoriaRepository.findByAtleta(a);
                 Map<String, Object> map = new java.util.HashMap<>();
@@ -160,7 +163,7 @@ public class QuotaService {
                 Map<String, Object> map = new java.util.HashMap<>();
                 map.put("nome", q.getAtleta().getNome());
                 map.put("periodo", q.getPeriodo());
-                map.put("estado", q.getEstado());
+                map.put("estado", q.getEstado().name());
                 map.put("valor", q.getValor());
                 return map;
             })

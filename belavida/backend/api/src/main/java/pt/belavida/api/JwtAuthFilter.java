@@ -96,7 +96,7 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
                 Optional<Utilizador> utilizador = utilizadorRepository.findById(userId);
                 utilizador.filter(Utilizador::getAtivo).ifPresent(u -> {
-                    String role = "ROLE_" + u.getPerfil().toUpperCase();
+                    String role = "ROLE_" + u.getPerfil().name().toUpperCase();
                     UsernamePasswordAuthenticationToken authToken =
                             new UsernamePasswordAuthenticationToken(
                                     u, null, List.of(new SimpleGrantedAuthority(role)));

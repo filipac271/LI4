@@ -1,7 +1,8 @@
 package pt.belavida.api.model;
 
 import jakarta.persistence.*;
-import java.time.OffsetDateTime;
+import jakarta.validation.constraints.NotBlank;
+import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
@@ -12,6 +13,7 @@ public class Escalao {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @NotBlank
     @Column(nullable = false, unique = true)
     private String nome;
 
@@ -21,7 +23,7 @@ public class Escalao {
     private Boolean ativo = true;
 
     @Column(name = "criado_em")
-    private OffsetDateTime criadoEm;
+    private LocalDate criadoEm;
 
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
@@ -35,6 +37,6 @@ public class Escalao {
     public Boolean getAtivo() { return ativo; }
     public void setAtivo(Boolean ativo) { this.ativo = ativo; }
 
-    public OffsetDateTime getCriadoEm() { return criadoEm; }
-    public void setCriadoEm(OffsetDateTime criadoEm) { this.criadoEm = criadoEm; }
+    public LocalDate getCriadoEm() { return criadoEm; }
+    public void setCriadoEm(LocalDate criadoEm) { this.criadoEm = criadoEm; }
 }

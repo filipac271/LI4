@@ -40,8 +40,12 @@ public class QuotaController {
     @PostMapping
     public ResponseEntity<?> criar(@RequestBody Map<String, Object> body) {
         try {
-            UUID atletaId = UUID.fromString((String) body.get("atletaId"));
+            String atletaIdStr = (String) body.get("atletaId");
             String periodo = (String) body.get("periodo");
+            if (atletaIdStr == null || periodo == null) {
+                return ResponseEntity.badRequest().body("atletaId e periodo são obrigatórios.");
+            }
+            UUID atletaId = UUID.fromString(atletaIdStr);
             Double valor = body.get("valor") != null ? ((Number) body.get("valor")).doubleValue() : null;
 
             Quota nova = quotaService.criar(atletaId, periodo, valor);
@@ -55,7 +59,11 @@ public class QuotaController {
     @PostMapping("/pagar")
     public ResponseEntity<?> marcarPaga(@RequestBody Map<String, String> body) {
         try {
-            UUID id = UUID.fromString(body.get("idQuota"));
+            String idStr = body.get("idQuota");
+            if (idStr == null) {
+                return ResponseEntity.badRequest().body("idQuota é obrigatório.");
+            }
+            UUID id = UUID.fromString(idStr);
             Quota paga = quotaService.marcarPaga(id);
             return ResponseEntity.ok(paga);
         } catch (IllegalArgumentException e) {

@@ -62,18 +62,23 @@ export const EventDetailsPage = () => {
   const selectedCount = Object.values(convocados).filter(Boolean).length;
 
   useEffect(() => {
+    if (!id) return;
+    let cancelled = false;
     const carregar = async () => {
       try {
         setLoading(true);
 
         const ev = await api.get(`/api/eventos/${id}`);
+        if (cancelled) return;
         setEvento(ev);
 
         const ats = await api.get(`/api/atletas/por-evento/${id}`);
+        if (cancelled) return;
         setAtletas(ats);
 
         if (ev.tipo === 'treino') {
           const precs = await api.get(`/api/eventos/${id}/presencas`);
+          if (cancelled) return;
           const recordsMap: Record<string, PresencaRecord> = {};
           precs.forEach((p: any) => {
             recordsMap[p.atleta.id] = {
@@ -84,27 +89,28 @@ export const EventDetailsPage = () => {
           setPresencas(recordsMap);
         } else {
           const convs = await api.get(`/api/eventos/${id}/convocatoria`);
+          if (cancelled) return;
           const convMap: Record<string, boolean> = {};
           convs.forEach((c: any) => {
             convMap[c.atleta.id] = true;
           });
           setConvocados(convMap);
 
-          // Carregar resultado da base de dados
           try {
             const res = await api.get(`/api/eventos/${id}/resultado`);
-            if (res) setResultado(res);
+            if (!cancelled && res) setResultado(res);
           } catch {
-            setResultado(null);
+            if (!cancelled) setResultado(null);
           }
         }
       } catch (err) {
-        console.error('Erro ao carregar detalhes do evento:', err);
+        if (!cancelled) console.error('Erro ao carregar detalhes do evento:', err);
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
-    if (id) carregar();
+    carregar();
+    return () => { cancelled = true; };
   }, [id]);
 
   if (loading) return <div className="p-8 text-center text-slate-500">A carregar...</div>;

@@ -1,6 +1,8 @@
 package pt.belavida.api.model;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.UUID;
@@ -13,15 +15,20 @@ public class Evento {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
+    @NotNull
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String tipo;
+    private TipoEvento tipo;
 
+    @NotNull
     @Column(nullable = false)
     private LocalDate data;
 
+    @NotNull
     @Column(nullable = false)
     private LocalTime hora;
 
+    @NotBlank
     @Column(nullable = false)
     private String local;
 
@@ -37,8 +44,8 @@ public class Evento {
     public UUID getId() { return id; }
     public void setId(UUID id) { this.id = id; }
 
-    public String getTipo() { return tipo; }
-    public void setTipo(String tipo) { this.tipo = tipo; }
+    public TipoEvento getTipo() { return tipo; }
+    public void setTipo(TipoEvento tipo) { this.tipo = tipo; }
 
     public LocalDate getData() { return data; }
     public void setData(LocalDate data) { this.data = data; }

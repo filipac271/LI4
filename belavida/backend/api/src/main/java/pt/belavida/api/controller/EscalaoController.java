@@ -1,5 +1,6 @@
 package pt.belavida.api.controller;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +28,7 @@ public class EscalaoController {
 
     // POST /api/escaloes → criar novo escalão
     @PostMapping
-    public ResponseEntity<?> criar(@RequestBody Escalao escalao) {
+    public ResponseEntity<?> criar(@Valid @RequestBody Escalao escalao) {
         try {
             return ResponseEntity.status(HttpStatus.CREATED).body(escalaoService.criar(escalao));
         } catch (IllegalArgumentException e) {
@@ -37,7 +38,7 @@ public class EscalaoController {
 
     // PUT /api/escaloes/{id} → editar escalão existente
     @PutMapping("/{id}")
-    public ResponseEntity<?> editar(@PathVariable UUID id, @RequestBody Escalao escalao) {
+    public ResponseEntity<?> editar(@PathVariable UUID id, @Valid @RequestBody Escalao escalao) {
         try {
             return ResponseEntity.ok(escalaoService.editar(id, escalao));
         } catch (IllegalArgumentException e) {

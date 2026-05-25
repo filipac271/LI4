@@ -16,8 +16,9 @@ public class Utilizador {
     @Column(nullable = false, unique = true)
     private String email;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private String perfil;
+    private PerfilUtilizador perfil;
 
     @Column(nullable = false)
     private Boolean ativo = true;
@@ -31,8 +32,8 @@ public class Utilizador {
     public String getEmail() { return email; }
     public void setEmail(String email) { this.email = email; }
 
-    public String getPerfil() { return perfil; }
-    public void setPerfil(String perfil) { this.perfil = perfil; }
+    public PerfilUtilizador getPerfil() { return perfil; }
+    public void setPerfil(PerfilUtilizador perfil) { this.perfil = perfil; }
 
     public Boolean getAtivo() { return ativo; }
     public void setAtivo(Boolean ativo) { this.ativo = ativo; }
