@@ -23,15 +23,18 @@ public class AtletaService {
     private final QuotaRepository quotaRepository;
     private final EscalaoRepository escalaoRepository;
     private final EventoRepository eventoRepository;
+    private final EmailService emailService;
 
     public AtletaService(AtletaRepository atletaRepository,
                          QuotaRepository quotaRepository,
                          EscalaoRepository escalaoRepository,
-                         EventoRepository eventoRepository) {
+                         EventoRepository eventoRepository,
+                         EmailService emailService) {
         this.atletaRepository = atletaRepository;
         this.quotaRepository = quotaRepository;
         this.escalaoRepository = escalaoRepository;
         this.eventoRepository = eventoRepository;
+        this.emailService = emailService;
     }
 
     public List<Atleta> listarAtivos() {
@@ -75,6 +78,9 @@ public class AtletaService {
         quota.setEstado(EstadoQuota.pendente);
         quota.setCriadoEm(LocalDate.now());
         quotaRepository.save(quota);
+
+        // Enviar e-mail de boas-vindas ao atleta
+        emailService.enviarBoasVindas(novoAtleta.getEmail(), novoAtleta.getNome());
 
         return novoAtleta;
     }

@@ -39,16 +39,10 @@ public class QuotaScheduler {
             quotaService.marcarAtrasosAnteriores(periodo);
 
             List<Atleta> atletas = atletaRepository.findByAtivo(true);
-            int criadas = 0;
             for (Atleta atleta : atletas) {
-                try {
-                    quotaService.criar(atleta.getId(), periodo, BusinessConstants.QUOTA_VALOR_PADRAO);
-                    criadas++;
-                } catch (IllegalArgumentException e) {
-                    // Quota já existe para este período, ignora
-                }
+                quotaService.criarSeNaoExistir(atleta.getId(), periodo, BusinessConstants.QUOTA_VALOR_PADRAO);
             }
-            log.info("Quotas mensais geradas para período {}: {} criadas de {} atletas.", periodo, criadas, atletas.size());
+            log.info("Quotas mensais processadas para período {}: {} atletas verificados.", periodo, atletas.size());
         } catch (Exception e) {
             log.error("Falha ao gerar quotas mensais para período {}: {}", periodo, e.getMessage(), e);
         }
@@ -61,12 +55,7 @@ public class QuotaScheduler {
                         String.format("%02d", LocalDate.now().getMonthValue());
 
         for (Atleta atleta : atletas) {
-            try {
-                quotaService.criar(atleta.getId(), periodo, BusinessConstants.QUOTA_VALOR_PADRAO);
-                log.debug("Quota criada para período {}", periodo);
-            } catch (IllegalArgumentException e) {
-                log.debug("Quota já existe para período {}", periodo);
-            }
+            quotaService.criarSeNaoExistir(atleta.getId(), periodo, BusinessConstants.QUOTA_VALOR_PADRAO);
         }
     }
 }

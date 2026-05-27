@@ -4,7 +4,6 @@ import { useForm } from 'react-hook-form';
 import { useAppContext } from '../store';
 import { Button, Input, Select, Badge } from '../components/ui';
 import { UserPlus, UserX } from 'lucide-react';
-import { supabase } from '../../lib/supabase';
 import { api } from '../../lib/api';
 
 interface Utilizador {
@@ -49,27 +48,13 @@ export const UsersPage = () => {
 
   const onSubmit = async (data: any) => {
     try {
-      // Passo 1 — Criar conta no Supabase Auth
-      const { data: authData, error: authError } = await supabase.auth.admin.createUser({
+      // Criação via backend — usa service_role key para criar no Supabase Auth e na BD
+      await api.post('/api/utilizadores', {
+        nome: data.nome,
         email: data.email,
         password: data.password,
-        email_confirm: true,
+        perfil: data.perfil,
       });
-
-      if (authError) throw authError;
-
-      // Passo 2 — Inserir na tabela utilizadores via Supabase
-      const { error: dbError } = await supabase
-        .from('utilizadores')
-        .insert({
-          id: authData.user.id,
-          nome: data.nome,
-          email: data.email,
-          perfil: data.perfil,
-          ativo: true,
-        });
-
-      if (dbError) throw dbError;
 
       alert('Utilizador criado com sucesso!');
       reset();

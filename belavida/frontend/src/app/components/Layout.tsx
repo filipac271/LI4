@@ -2,7 +2,6 @@ import React from 'react';
 import { NavLink, Outlet, Navigate } from 'react-router';
 import { LayoutDashboard, Users, UserSquare2, Receipt, Calendar, LogOut, Menu } from 'lucide-react';
 import { useAppContext } from '../store';
-import { Button } from './ui';
 
 export const Layout = () => {
   const { user, logout } = useAppContext();
@@ -15,6 +14,7 @@ export const Layout = () => {
   const navItems = [
     { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, roles: ['diretor', 'staff', 'treinador'] },
     { name: 'Utilizadores', path: '/dashboard/users', icon: Users, roles: ['diretor'] },
+    // { name: 'Escalões', path: '/dashboard/escaloes', icon: LayoutDashboard, roles: ['diretor', 'staff'] }, // desativado
     { name: 'Atletas', path: '/dashboard/athletes', icon: UserSquare2, roles: ['diretor', 'staff', 'treinador'] },
     { name: 'Mensalidades', path: '/dashboard/billing', icon: Receipt, roles: ['diretor', 'staff'] },
     { name: 'Agenda', path: '/dashboard/schedule', icon: Calendar, roles: ['diretor', 'staff', 'treinador'] },

@@ -82,6 +82,29 @@ public class QuotaService {
         return quotaRepository.save(quota);
     }
 
+    /**
+     * Cria a quota apenas se ainda não existir para este atleta e período.
+     * Usado pelo scheduler — não lança exceção se já existir (comportamento esperado).
+     */
+    @Transactional
+    public void criarSeNaoExistir(UUID atletaId, String periodo, Double valor) {
+        Atleta atleta = atletaRepository.findById(atletaId)
+            .orElseThrow(() -> new IllegalArgumentException("Atleta não encontrado."));
+
+        if (quotaRepository.existsByAtletaAndPeriodo(atleta, periodo)) {
+            return;
+        }
+
+        Quota quota = new Quota();
+        quota.setAtleta(atleta);
+        quota.setPeriodo(periodo);
+        quota.setValor(valor != null ? valor : BusinessConstants.QUOTA_VALOR_PADRAO);
+        quota.setEstado(EstadoQuota.pendente);
+        quota.setCriadoEm(LocalDate.now());
+
+        quotaRepository.save(quota);
+    }
+
     @Transactional
     public Quota marcarPaga(UUID id) {
         Quota quota = quotaRepository.findById(id)

@@ -29,6 +29,9 @@ class EventoServiceTest {
 
     @Mock EventoRepository eventoRepository;
     @Mock EscalaoRepository escalaoRepository;
+    @Mock pt.belavida.api.repository.PresencaRepository presencaRepository;
+    @Mock pt.belavida.api.repository.ConvocatoriaRepository convocatoriaRepository;
+    @Mock pt.belavida.api.repository.ResultadoRepository resultadoRepository;
 
     @InjectMocks
     EventoService eventoService;
@@ -272,6 +275,9 @@ class EventoServiceTest {
     @DisplayName("cancelar — apaga o evento quando existe")
     void cancelar_eventoExiste_apaga() {
         when(eventoRepository.findById(eventoId)).thenReturn(Optional.of(eventoFixture));
+        when(presencaRepository.existsByEvento(eventoFixture)).thenReturn(false);
+        when(convocatoriaRepository.existsByEvento(eventoFixture)).thenReturn(false);
+        when(resultadoRepository.existsByEvento(eventoFixture)).thenReturn(false);
 
         eventoService.cancelar(eventoId);
 

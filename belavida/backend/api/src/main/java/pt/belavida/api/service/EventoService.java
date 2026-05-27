@@ -5,8 +5,11 @@ import org.springframework.transaction.annotation.Transactional;
 import pt.belavida.api.model.Escalao;
 import pt.belavida.api.model.Evento;
 import pt.belavida.api.model.TipoEvento;
+import pt.belavida.api.repository.ConvocatoriaRepository;
 import pt.belavida.api.repository.EscalaoRepository;
 import pt.belavida.api.repository.EventoRepository;
+import pt.belavida.api.repository.PresencaRepository;
+import pt.belavida.api.repository.ResultadoRepository;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -16,10 +19,20 @@ public class EventoService {
 
     private final EventoRepository eventoRepository;
     private final EscalaoRepository escalaoRepository;
+    private final PresencaRepository presencaRepository;
+    private final ConvocatoriaRepository convocatoriaRepository;
+    private final ResultadoRepository resultadoRepository;
 
-    public EventoService(EventoRepository eventoRepository, EscalaoRepository escalaoRepository) {
+    public EventoService(EventoRepository eventoRepository,
+                         EscalaoRepository escalaoRepository,
+                         PresencaRepository presencaRepository,
+                         ConvocatoriaRepository convocatoriaRepository,
+                         ResultadoRepository resultadoRepository) {
         this.eventoRepository = eventoRepository;
         this.escalaoRepository = escalaoRepository;
+        this.presencaRepository = presencaRepository;
+        this.convocatoriaRepository = convocatoriaRepository;
+        this.resultadoRepository = resultadoRepository;
     }
 
     public List<Evento> listarTodos() {
@@ -80,6 +93,20 @@ public class EventoService {
     public void cancelar(UUID id) {
         Evento evento = eventoRepository.findById(id)
             .orElseThrow(() -> new IllegalArgumentException("Evento não encontrado."));
+
+        if (presencaRepository.existsByEvento(evento)) {
+            throw new IllegalArgumentException(
+                "Não é possível cancelar um evento com presenças registadas.");
+        }
+        if (convocatoriaRepository.existsByEvento(evento)) {
+            throw new IllegalArgumentException(
+                "Não é possível cancelar um evento com convocatória registada.");
+        }
+        if (resultadoRepository.existsByEvento(evento)) {
+            throw new IllegalArgumentException(
+                "Não é possível cancelar um evento com resultado registado.");
+        }
+
         eventoRepository.delete(evento);
     }
 }
