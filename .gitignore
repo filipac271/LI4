@@ -1,0 +1,7 @@
+# Documentação e ficheiros externos ao projeto
+*.pdf
+*.pptx
+*.xlsx
+.~lock.*
+gerar_gantt.py
+gantt*.png

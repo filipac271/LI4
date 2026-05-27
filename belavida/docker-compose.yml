@@ -1,0 +1,29 @@
+services:
+
+  backend:
+    build:
+      context: ./backend/api
+    ports:
+      - "8080:8080"       # porta_do_host:porta_do_container
+    environment:
+      SPRING_DATASOURCE_URL:      ${SPRING_DATASOURCE_URL}
+      SUPABASE_JWT_SECRET:        ${SUPABASE_JWT_SECRET}
+      SUPABASE_URL:               ${SUPABASE_URL}
+      SUPABASE_SERVICE_ROLE_KEY:  ${SUPABASE_SERVICE_ROLE_KEY}
+      SPRING_MAIL_USERNAME:       ${SPRING_MAIL_USERNAME}
+      SPRING_MAIL_PASSWORD:       ${SPRING_MAIL_PASSWORD}
+      CORS_ALLOWED_ORIGIN:        ${CORS_ALLOWED_ORIGIN:-http://localhost:3000}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_URL:          ${VITE_API_URL:-http://localhost:8080}
+        VITE_SUPABASE_URL:     ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+    ports:
+      - "3000:80"           # frontend acessível em http://localhost:3000
+    depends_on:
+      - backend
+    restart: unless-stopped

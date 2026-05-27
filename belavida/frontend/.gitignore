@@ -1,0 +1,27 @@
+# Dependências
+node_modules/
+
+# Build
+dist/
+build/
+
+# Variáveis de ambiente
+.env
+.env.local
+.env.production
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+
+# Editor
+.vscode/
+.idea/
+
+# Playwright (outputs gerados automaticamente)
+playwright-report/
+test-results/
+
+# Sistema
+.DS_Store
+Thumbs.db

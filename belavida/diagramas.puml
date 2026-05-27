@@ -1,0 +1,909 @@
+
+// -------------------------------------------------------------
+// 2. DIAGRAMA DE CASOS DE USO — GERAL
+// Ficheiro: usecasesgeralcorrigido.png
+// -------------------------------------------------------------
+@startuml usecasesgeralcorrigido
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #444444
+skinparam ActorBorderColor #444444
+skinparam UsecaseBorderColor #444444
+skinparam UsecaseBackgroundColor #FAFAFA
+skinparam PackageBorderColor #888888
+
+left to right direction
+
+actor "Funcionário" as F
+
+actor "Administrador\n(Diretor)" as DIR
+actor "Staff\nAdministrativo" as STA
+actor "Treinador" as TRE
+
+F <|-- DIR
+F <|-- STA
+F <|-- TRE
+
+rectangle "Sistema BelaVida" {
+
+  package "Administração do Sistema" {
+    usecase "UC01\nAutenticação\n(Login / Logout)" as UC01
+    package "Gestão Administrativa" {
+      usecase "UC03\nConsultar Dashboards\ne Relatórios" as UC03
+    }
+    package "Gestão de Utilizadores" {
+      usecase "UC02\nGerir Contas\nde Utilizadores" as UC02
+    }
+  }
+
+  package "Operações e Tesouraria" {
+    package "Gestão Operacional" {
+      usecase "UC04\nGerir Ficha\nde Atleta" as UC04
+      usecase "UC05\nDesativar Atleta\n(Soft Delete)" as UC05
+    }
+    package "Gestão Financeira" {
+      usecase "UC06\nRegistar Pagamento\nde Quotas" as UC06
+      usecase "UC07\nNotificar\nIncumprimento" as UC07
+    }
+  }
+
+  package "Gestão Desportiva" {
+    usecase "UC08\nAgendar Evento\nDesportivo" as UC08
+    usecase "UC09\nRegistar\nAssiduidade" as UC09
+    usecase "UC10\nElaborar\nConvocatória" as UC10
+    usecase "UC11\nNotificar Seleção\npara Jogo" as UC11
+    usecase "UC12\nRegistar Resultado\nde Jogo" as UC12
+  }
+}
+
+F --> UC01
+DIR --> UC02
+DIR --> UC03
+STA --> UC03
+STA --> UC04
+STA --> UC05
+STA --> UC06
+STA --> UC07
+TRE --> UC08
+TRE --> UC09
+TRE --> UC10
+TRE --> UC11
+TRE --> UC12
+@enduml
+
+
+// -------------------------------------------------------------
+// 3. DIAGRAMA DE CASOS DE USO — ADMINISTRADOR
+// Ficheiro: usecaseadministradorcorrigido2.png
+// -------------------------------------------------------------
+@startuml usecaseadministradorcorrigido2
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #444444
+skinparam UsecaseBorderColor #444444
+skinparam UsecaseBackgroundColor #FAFAFA
+
+left to right direction
+
+actor "Diretor" as DIR
+
+rectangle "Sistema BelaVida — Subsistema Administrador" {
+
+  usecase "UC01a\nEfetuar Autenticação\n(Login)" as UC011
+  usecase "UC01b\nTerminar Sessão\n(Logout)" as UC012
+
+  package "Gestão de Utilizadores" {
+    usecase "UC02\nGerir Contas\nde Utilizadores" as UC02
+    usecase "UC02a\nCriar Conta\nde Funcionário" as UC02a
+    usecase "UC02b\nEditar Conta\nde Funcionário" as UC02b
+    usecase "UC02c\nDesativar Conta\n(Soft Delete)" as UC02c
+  }
+
+  package "Gestão Administrativa" {
+    usecase "UC03\nConsultar Dashboards\ne Relatórios" as UC03
+    usecase "UC03a\nDescarregar Relatório\nFinanceiro (PDF)" as UC03a
+    usecase "UC03b\nDescarregar Relatório\nde Performance (PDF)" as UC03b
+  }
+}
+
+DIR --> UC011
+DIR --> UC012
+DIR --> UC02
+UC02 <.. UC02a : <<extend>>
+UC02 <.. UC02b : <<extend>>
+UC02 <.. UC02c : <<extend>>
+DIR --> UC03
+UC03 <.. UC03a : <<extend>>
+UC03 <.. UC03b : <<extend>>
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 4. DIAGRAMA DE CASOS DE USO — STAFF ADMINISTRATIVO
+// Ficheiro: usecasestaffadministrativo.png
+// -------------------------------------------------------------
+@startuml usecasestaffadministrativo
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #444444
+skinparam UsecaseBorderColor #444444
+skinparam UsecaseBackgroundColor #FAFAFA
+
+left to right direction
+
+actor "Staff\nAdministrativo" as STA
+
+rectangle "Sistema BelaVida — Subsistema Staff Administrativo" {
+
+  usecase "UC01a\nEfetuar Autenticação\n(Login)" as UC011
+  usecase "UC01b\nTerminar Sessão\n(Logout)" as UC012
+
+  package "Gestão Administrativa" {
+    usecase "UC03\nConsultar Dashboard\nFinanceiro" as UC03
+    usecase "UC03a\nDescarregar Relatório\nFinanceiro (PDF)" as UC03a
+    usecase "UC03b\nDescarregar Relatório\nde Performance (PDF)" as UC03b
+  }
+
+  package "Gestão Operacional" {
+    usecase "UC04\nGerir Ficha\nde Atleta" as UC04
+    usecase "UC04a\nRegistar Novo\nAtleta" as UC04a
+    usecase "UC04b\nEditar Dados\ndo Atleta" as UC04b
+    usecase "UC05\nDesativar Atleta\n(Soft Delete)" as UC05
+  }
+
+  package "Gestão Financeira" {
+    usecase "UC06\nRegistar Pagamento\nde Quota" as UC06
+    usecase "UC07\nNotificar Atletas\nem Incumprimento" as UC07
+  }
+}
+
+STA --> UC011
+STA --> UC012
+STA --> UC03
+UC03 <.. UC03a : <<extend>>
+UC03 <.. UC03b : <<extend>>
+STA --> UC04
+UC04 <.. UC04a : <<extend>>
+UC04 <.. UC04b : <<extend>>
+STA --> UC05
+STA --> UC06
+STA --> UC07
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 5. DIAGRAMA DE CASOS DE USO — TREINADOR
+// Ficheiro: usecasestreinador.png
+// -------------------------------------------------------------
+@startuml usecasestreinador
+skinparam actorStyle awesome
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #444444
+skinparam UsecaseBorderColor #444444
+skinparam UsecaseBackgroundColor #FAFAFA
+
+left to right direction
+
+actor "Treinador" as TRE
+
+rectangle "Sistema BelaVida — Subsistema Gestão Desportiva" {
+
+  usecase "UC01a\nEfetuar Autenticação\n(Login)" as UC011
+  usecase "UC01b\nTerminar Sessão\n(Logout)" as UC012
+
+  package "Calendário" {
+    usecase "UC08\nAgendar Evento\nDesportivo" as UC08
+    usecase "UC08a\nCriar Treino\n(com Recorrência)" as UC08a
+    usecase "UC08b\nCriar Jogo\nOficial" as UC08b
+  }
+
+  package "Assiduidade" {
+    usecase "UC09\nRegistar\nAssiduidade" as UC09
+  }
+
+  package "Convocatórias" {
+    usecase "UC10\nElaborar\nConvocatória" as UC10
+    usecase "UC11\nNotificar Seleção\npara Jogo" as UC11
+  }
+
+  package "Resultados" {
+    usecase "UC12\nRegistar Resultado\nde Jogo" as UC12
+  }
+}
+
+TRE --> UC011
+TRE --> UC012
+TRE --> UC08
+UC08 <.. UC08a : <<extend>>
+UC08 <.. UC08b : <<extend>>
+TRE --> UC09
+TRE --> UC10
+TRE --> UC11
+TRE --> UC12
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 6. DIAGRAMA DE COMPONENTES
+// Ficheiro: diagramadecomponentes.png
+// -------------------------------------------------------------
+@startuml diagramadecomponentes
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ArrowColor #444444
+skinparam ComponentBorderColor #555555
+skinparam ComponentBackgroundColor #FAFAFA
+skinparam DatabaseBorderColor #555555
+skinparam DatabaseBackgroundColor #E8F4FD
+skinparam CloudBorderColor #555555
+skinparam CloudBackgroundColor #FFF8E7
+
+title Diagrama de Componentes — Sistema BelaVida
+
+component "React SPA\n(TypeScript + Tailwind)" as FE <<Frontend>> #E8F4E8
+
+component "Spring Boot 3.5\n(API REST)" as BE <<Backend>> #E8E8F4 {
+  component "Controllers\n(HTTP / JSON)" as CTRL
+  component "Services\n(Lógica de Negócio)" as SVC
+  component "JwtAuthFilter\n(RBAC)" as AUTH
+  component "EmailService\n(JavaMail)" as MAIL_SVC
+  component "PdfService\n(iText 5)" as PDF_SVC
+  component "QuotaScheduler\n(@Scheduled)" as SCH
+  CTRL --> SVC
+  AUTH --> SVC
+  SVC --> MAIL_SVC
+  MAIL_SVC --> PDF_SVC
+  SCH --> SVC
+}
+
+database "PostgreSQL\n(Supabase)" as DB <<Database>>
+
+cloud "SMTP\n(Gmail)" as SMTP <<Externo>>
+
+cloud "Supabase Auth\n(JWT + Admin API)" as SUPA <<Externo>>
+
+FE -down-> BE : REST/JSON\n(Bearer JWT)
+BE -down-> DB : JPA / SQL\n(Spring Data)
+BE -right-> SMTP : JavaMail\n(SMTP)
+BE -right-> SUPA : Admin API\n(criar utilizadores)
+FE -up-> SUPA : Login\n(e-mail + password)
+
+note bottom of FE
+  Gera token JWT após login.
+  Envia token em cada pedido
+  ao Backend.
+end note
+
+note bottom of SUPA
+  Emite e valida tokens JWT.
+  Admin API usada pelo Backend
+  para criar utilizadores em
+  auth.users.
+end note
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 7. DIAGRAMA DE ATIVIDADES 1 — Registo de Novo Atleta
+// Ficheiro: diagramadeatvidades1.png
+// -------------------------------------------------------------
+@startuml diagramadeatvidades1
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ActivityBorderColor #555555
+skinparam ActivityBackgroundColor #FAFAFA
+skinparam ArrowColor #444444
+
+|Staff Administrativo\n(Frontend)|
+|Backend (API REST)|
+|Base de Dados|
+|Serviço de E-mail|
+
+title Diagrama de Atividades — Registo de Novo Atleta
+
+|Staff Administrativo\n(Frontend)|
+start
+:Preenche formulário\nde novo atleta\n(Nome, DataNasc, CC, NIF,\nEmail, Contacto, Escalão,\nDados Médicos);
+:Submete o formulário\n[POST /api/atletas];
+
+|Backend (API REST)|
+:Recebe pedido com\ndados do atleta;
+:Valida campos obrigatórios\ne formatos (NIF, CC, Email);
+if (Campos inválidos?) then (sim)
+  :Devolve HTTP 400\ncom mensagem de erro;
+  |Staff Administrativo\n(Frontend)|
+  :Apresenta erros\nde validação;
+  stop
+else (não)
+endif
+
+|Base de Dados|
+:Verifica unicidade\nde NIF e CC;
+if (NIF ou CC duplicado?) then (sim)
+  |Backend (API REST)|
+  :Devolve HTTP 400\n"NIF/CC já registado";
+  |Staff Administrativo\n(Frontend)|
+  :Apresenta mensagem\nde duplicado;
+  stop
+else (não)
+endif
+
+|Backend (API REST)|
+:Cria entidade Atleta\ncom ativo = true;
+
+|Base de Dados|
+:Grava ficha do Atleta;
+
+|Backend (API REST)|
+:Cria Quota do mês atual\n(estado=pendente, valor=50,00 €);
+
+|Base de Dados|
+:Grava Quota inicial;
+
+|Serviço de E-mail|
+:Envia e-mail de boas-vindas\nao Atleta (SMTP);
+
+|Backend (API REST)|
+:Devolve HTTP 201\ncom dados do atleta criado;
+
+|Staff Administrativo\n(Frontend)|
+:Atleta aparece na lista\ncom estado "Ativo";
+
+stop
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 8. DIAGRAMA DE ATIVIDADES 2 — Registo de Presenças
+// Ficheiro: diagramadeatividades22.png
+// -------------------------------------------------------------
+@startuml diagramadeatividades22
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ActivityBorderColor #555555
+skinparam ActivityBackgroundColor #FAFAFA
+skinparam ArrowColor #444444
+
+|Treinador\n(Frontend)|
+|Backend (API REST)|
+|Base de Dados|
+
+title Diagrama de Atividades — Registo de Presenças
+
+|Treinador\n(Frontend)|
+start
+:Acede ao calendário\ne seleciona um Treino;
+:Abre a folha\nde presenças;
+
+|Backend (API REST)|
+:Recebe pedido\n[GET /api/eventos/{id}];
+:Verifica se a data\ndo evento é passada;
+if (Evento futuro?) then (sim)
+  :Devolve HTTP 400\n"Evento ainda não ocorreu";
+  |Treinador\n(Frontend)|
+  :Apresenta mensagem\nde erro;
+  stop
+else (não)
+endif
+
+|Base de Dados|
+:Carrega atletas ativos\ndo escalão do evento;
+
+|Backend (API REST)|
+:Devolve lista de\natletas do escalão;
+
+|Treinador\n(Frontend)|
+:Visualiza lista\nde atletas do escalão;
+:Marca "Todos Presentes"\n(opcional);
+:Ajusta individualmente\nPresente / Faltou\n(com justificação opcional);
+:Submete folha de presenças\n[POST /api/eventos/{id}/presencas];
+
+|Backend (API REST)|
+:Valida que o evento\njá ocorreu;
+:Processa lista de\npresenças em lote;
+
+|Base de Dados|
+:Grava registos de Presença\n(um por atleta);
+:Atualiza histórico\nindividual de assiduidade;
+
+|Backend (API REST)|
+:Devolve HTTP 200\n"Presenças gravadas";
+
+|Treinador\n(Frontend)|
+:Confirmação de\nregisto bem-sucedido;
+stop
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 9. DIAGRAMA DE ATIVIDADES 3 — Pagamento de Quota
+// Ficheiro: diagramadeatvidades3.png
+// -------------------------------------------------------------
+@startuml diagramadeatvidades3
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam ActivityBorderColor #555555
+skinparam ActivityBackgroundColor #FAFAFA
+skinparam ArrowColor #444444
+
+|Staff Administrativo\n(Frontend)|
+|Backend (API REST)|
+|Base de Dados|
+|Serviço de E-mail / PDF|
+
+title Diagrama de Atividades — Pagamento de Quota Mensal
+
+|Staff Administrativo\n(Frontend)|
+start
+:Acede à área\nde Mensalidades;
+:Localiza quota\nem estado PENDENTE ou ATRASO;
+:Clica "Marcar Paga"\n[POST /api/quotas/pagar];
+
+|Backend (API REST)|
+:Recebe ID da quota;
+
+|Base de Dados|
+:Localiza quota\npor ID;
+if (Quota não existe?) then (sim)
+  |Backend (API REST)|
+  :Devolve HTTP 400\n"Quota não encontrada";
+  stop
+else (não)
+endif
+
+|Backend (API REST)|
+:Verifica estado\nda quota;
+if (Quota já está PAGA?) then (sim)
+  :Devolve HTTP 400\n"Quota já liquidada";
+  |Staff Administrativo\n(Frontend)|
+  :Apresenta mensagem\nde erro;
+  stop
+else (não)
+endif
+
+|Backend (API REST)|
+:Define estado = PAGA\ne data_pagamento = hoje;
+
+|Base de Dados|
+:Grava quota\natualizada;
+
+|Serviço de E-mail / PDF|
+:Gera recibo em PDF\n(iText 5) com dados\ndo pagamento;
+:Envia e-mail ao Atleta\ncom recibo PDF em anexo\n(JavaMail / SMTP);
+
+|Backend (API REST)|
+:Devolve HTTP 200\n"Pagamento registado";
+
+|Staff Administrativo\n(Frontend)|
+:Quota aparece com\nestado PAGA (verde);
+:Dashboard financeiro\natualizado;
+stop
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 10. DIAGRAMA DE CLASSES
+// Ficheiro: diagramadeclassess.png
+// -------------------------------------------------------------
+@startuml diagramadeclassess
+skinparam classBackgroundColor #FAFAFA
+skinparam classBorderColor #555555
+skinparam arrowColor #333333
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam classAttributeIconSize 0
+
+hide empty members
+
+enum PerfilUtilizador <<enumeration>> {
+  diretor
+  staff
+  treinador
+}
+
+enum EstadoQuota <<enumeration>> {
+  pendente
+  paga
+  atraso
+}
+
+enum TipoEvento <<enumeration>> {
+  treino
+  jogo
+}
+
+enum EstadoPresenca <<enumeration>> {
+  presente
+  falta
+}
+
+class Utilizador {
+  -id : UUID
+  -nome : String
+  -email : String
+  -perfil : PerfilUtilizador
+  -ativo : Boolean
+  +getPerfil() : PerfilUtilizador
+  +getAtivo() : Boolean
+}
+
+class Escalao {
+  -id : UUID
+  -nome : String
+  -descricao : String
+  -ativo : Boolean
+  -criadoEm : LocalDate
+  +getNome() : String
+  +getAtivo() : Boolean
+}
+
+class Atleta {
+  -id : UUID
+  -nome : String
+  -dataNascimento : LocalDate
+  -cc : String
+  -nif : String
+  -email : String
+  -contactoEmergencia : String
+  -dadosMedicos : String
+  -ativo : Boolean
+  -criadoEm : LocalDate
+  +getAtivo() : Boolean
+}
+
+class Quota {
+  -id : UUID
+  -periodo : String
+  -valor : Double
+  -estado : EstadoQuota
+  -dataPagamento : LocalDate
+  -notificadoEm : LocalDate
+  -criadoEm : LocalDate
+  +getEstado() : EstadoQuota
+  +getPeriodo() : String
+  +getValor() : Double
+}
+
+class Evento {
+  -id : UUID
+  -tipo : TipoEvento
+  -data : LocalDate
+  -hora : LocalTime
+  -local : String
+  -adversario : String
+  -criadoEm : LocalDate
+  +getData() : LocalDate
+  +getLocal() : String
+  +getTipo() : TipoEvento
+  +getAdversario() : String
+}
+
+class Presenca {
+  -id : UUID
+  -estado : EstadoPresenca
+  -justificacao : String
+  -criadoEm : LocalDate
+  +getEstado() : EstadoPresenca
+  +setEstado(e: EstadoPresenca) : void
+}
+
+class Convocatoria {
+  -id : UUID
+  -notificado : Boolean
+  -criadoEm : LocalDate
+  +getNotificado() : Boolean
+  +setNotificado(n: Boolean) : void
+}
+
+class Resultado {
+  -id : UUID
+  -setsBelavida : int
+  -setsAdversario : int
+  -criadoEm : LocalDate
+  +getSetsBelavida() : int
+  +getSetsAdversario() : int
+}
+
+class SetJogo {
+  -id : UUID
+  -numeroSet : int
+  -pontosBelavida : int
+  -pontosAdversario : int
+  +getNumeroSet() : int
+  +getPontosBelavida() : int
+  +getPontosAdversario() : int
+}
+
+Utilizador --> PerfilUtilizador
+Quota --> EstadoQuota
+Evento --> TipoEvento
+Presenca --> EstadoPresenca
+
+Escalao "1" *-down- "0..*" Atleta : categoriza >
+Escalao "1" *-right- "0..*" Evento : agrupa >
+Atleta "1" *-down- "0..*" Quota : tem >
+Atleta "1" --o "0..*" Presenca
+Atleta "1" --o "0..*" Convocatoria
+Evento "1" --o "0..*" Presenca
+Evento "1" --o "0..*" Convocatoria
+Evento "1" *-- "0..1" Resultado : tem >
+Resultado "1" *-- "1..*" SetJogo : composto por >
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 11. DIAGRAMA DE SEQUÊNCIA 1 — Pagamento de Quota
+// Ficheiro: diagramadesequencia11.png
+// -------------------------------------------------------------
+@startuml diagramadesequencia11
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam SequenceArrowThickness 1.5
+skinparam SequenceBoxBorderColor #555555
+skinparam SequenceLifeLineBorderColor #888888
+skinparam ParticipantBorderColor #555555
+skinparam ParticipantBackgroundColor #FAFAFA
+
+title Diagrama de Sequência — Pagamento de Quota Mensal
+
+actor ":Staff" as S
+participant "SPA\n:ReactApp" as SPA
+participant "API\n:QuotaController" as CTRL
+participant "SVC\n:QuotaService" as SVC
+participant "BD\n:QuotaRepository" as REPO
+participant "EMAIL\n:EmailService" as EMAIL
+
+S -> SPA : Clica "Marcar Paga"\n(idQuota)
+activate SPA
+
+SPA -> CTRL : POST /api/quotas/pagar\n{idQuota}
+activate CTRL
+
+CTRL -> SVC : marcarPaga(idQuota)
+activate SVC
+
+SVC -> REPO : findById(idQuota)
+activate REPO
+REPO --> SVC : quota
+deactivate REPO
+
+alt quota não encontrada
+  SVC --> CTRL : IllegalArgumentException
+  CTRL --> SPA : HTTP 400 "Quota não encontrada"
+  SPA --> S : Mensagem de erro
+else quota já paga
+  SVC --> CTRL : IllegalArgumentException
+  CTRL --> SPA : HTTP 400 "Quota já liquidada"
+  SPA --> S : Mensagem de erro
+else quota válida (PENDENTE ou ATRASO)
+  SVC -> SVC : quota.setEstado(paga)\nquota.setDataPagamento(hoje)
+  SVC -> REPO : save(quota)
+  activate REPO
+  REPO --> SVC : quotaAtualizada
+  deactivate REPO
+
+  SVC -> EMAIL : enviarRecibo(atleta.email, nome, nif,\nperiodo, valor, dataPagamento)
+  activate EMAIL
+  note right of EMAIL
+    Gera PDF internamente
+    (iText 5) e envia via SMTP
+  end note
+  EMAIL --> SVC : (SMTP enviado)
+  deactivate EMAIL
+
+  SVC --> CTRL : HTTP 200 "Pagamento registado"
+  deactivate SVC
+
+  CTRL --> SPA : HTTP 200
+  deactivate CTRL
+
+  SPA --> S : Quota aparece como PAGA\n(verde); dashboard atualizado
+end
+
+deactivate SPA
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 12. DIAGRAMA DE SEQUÊNCIA 2 — Registo de Novo Atleta
+// Ficheiro: diagramadesequencia2.png
+// -------------------------------------------------------------
+@startuml diagramadesequencia2
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam SequenceArrowThickness 1.5
+skinparam ParticipantBorderColor #555555
+skinparam ParticipantBackgroundColor #FAFAFA
+
+title Diagrama de Sequência — Registo de Novo Atleta
+
+actor ":Staff" as S
+participant "SPA\n:ReactApp" as SPA
+participant "API\n:AtletaController" as CTRL
+participant "SVC\n:AtletaService" as SVC
+participant "BD\n:AtletaRepository" as AREPO
+participant "BD\n:QuotaRepository" as QREPO
+participant "BD\n:EscalaoRepository" as EREPO
+participant "EMAIL\n:EmailService" as EMAIL
+
+S -> SPA : Preenche formulário\ne submete
+activate SPA
+
+SPA -> CTRL : POST /api/atletas\n{nome, nif, cc, email, escalaoId, ...}
+activate CTRL
+
+CTRL -> SVC : registar(atletaDTO)
+activate SVC
+
+SVC -> AREPO : existsByNif(nif)
+activate AREPO
+AREPO --> SVC : false / true
+deactivate AREPO
+
+alt NIF duplicado
+  SVC --> CTRL : IllegalArgumentException "NIF já registado"
+  CTRL --> SPA : HTTP 400
+  SPA --> S : Erro de NIF duplicado
+else NIF único
+end
+
+SVC -> AREPO : existsByCc(cc)
+activate AREPO
+AREPO --> SVC : false
+deactivate AREPO
+
+SVC -> EREPO : findById(escalaoId)
+activate EREPO
+EREPO --> SVC : escalao
+deactivate EREPO
+
+alt escalão inexistente
+  SVC --> CTRL : IllegalArgumentException "Escalão não existe"
+  CTRL --> SPA : HTTP 400
+  SPA --> S : Erro de escalão
+else escalão válido
+end
+
+SVC -> AREPO : save(atleta)
+activate AREPO
+AREPO --> SVC : atletaCriado
+deactivate AREPO
+
+note over SVC
+  Cria Quota do mês atual
+  automaticamente (estado=pendente)
+end note
+
+SVC -> QREPO : save(quotaMesAtual)
+activate QREPO
+QREPO --> SVC : quota
+deactivate QREPO
+
+SVC -> EMAIL : enviarBoasVindas(atleta.email, atleta.nome)
+activate EMAIL
+EMAIL --> SVC : (async — SMTP)
+deactivate EMAIL
+
+SVC --> CTRL : atletaCriado
+deactivate SVC
+
+CTRL --> SPA : HTTP 201 {atleta}
+deactivate CTRL
+
+SPA --> S : Atleta aparece na lista\ncom estado ATIVO
+deactivate SPA
+
+@enduml
+
+
+// -------------------------------------------------------------
+// 13. DIAGRAMA DE SEQUÊNCIA 3 — Registo de Presenças
+// Ficheiro: diagramadesequencia3.png
+// -------------------------------------------------------------
+@startuml diagramadesequencia3
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam SequenceArrowThickness 1.5
+skinparam ParticipantBorderColor #555555
+skinparam ParticipantBackgroundColor #FAFAFA
+
+title Diagrama de Sequência — Registo de Presenças
+
+actor ":Treinador" as T
+participant "SPA\n:ReactApp" as SPA
+participant "API\n:AtletaController\n+ PresencaController" as CTRL
+participant "SVC\n:AtletaService" as ATLSVC
+participant "SVC\n:PresencaService" as SVC
+participant "BD\n:EventoRepository" as EVREPO
+participant "BD\n:AtletaRepository" as AREPO
+participant "BD\n:PresencaRepository" as PREPO
+
+T -> SPA : Seleciona Treino\nno Calendário
+activate SPA
+
+SPA -> CTRL : GET /api/atletas/por-evento/{eventoId}
+activate CTRL
+
+CTRL -> ATLSVC : listarAtivosPorEvento(eventoId)
+activate ATLSVC
+
+ATLSVC -> EVREPO : findById(eventoId)
+activate EVREPO
+EVREPO --> ATLSVC : evento
+deactivate EVREPO
+
+alt evento não existe
+  ATLSVC --> CTRL : IllegalArgumentException
+  CTRL --> SPA : HTTP 400 "Evento não encontrado"
+  SPA --> T : Mensagem de erro
+else evento existe
+end
+
+ATLSVC -> AREPO : findByAtivoAndEscalao(true, escalao)
+activate AREPO
+AREPO --> ATLSVC : [atletas]
+deactivate AREPO
+
+ATLSVC --> CTRL : [atletasDoEscalao]
+deactivate ATLSVC
+
+CTRL --> SPA : HTTP 200 [{atleta}]
+deactivate CTRL
+
+SPA --> T : Lista de atletas\ndo escalão
+
+T -> SPA : Marca Presente / Faltou\npara cada atleta
+T -> SPA : Submete folha de presenças
+
+SPA -> CTRL : POST /api/eventos/{id}/presencas\n[{atletaId, estado, justificacao}]
+activate CTRL
+
+CTRL -> SVC : registarEmLote(eventoId, [presencas])
+activate SVC
+
+SVC -> EVREPO : findById(eventoId)
+activate EVREPO
+EVREPO --> SVC : evento
+deactivate EVREPO
+
+loop para cada presença na lista
+  SVC -> PREPO : save(presenca)
+  activate PREPO
+  PREPO --> SVC : presencaGravada
+  deactivate PREPO
+end
+
+note over SVC
+  Estatísticas de assiduidade
+  recalculadas dinamicamente
+  nas queries dos relatórios
+end note
+
+SVC --> CTRL : HTTP 200
+deactivate SVC
+
+CTRL --> SPA : HTTP 200 "Presenças gravadas"
+deactivate CTRL
+
+SPA --> T : Confirmação de\nregisto bem-sucedido
+deactivate SPA
+
+@enduml
