@@ -15,6 +15,8 @@ public interface ConvocatoriaRepository extends JpaRepository<Convocatoria, UUID
 
     List<Convocatoria> findByAtleta(Atleta atleta);
 
+    boolean existsByEvento(Evento evento);
+
     boolean existsByEventoAndAtleta(Evento evento, Atleta atleta);
 
     int countByEvento(Evento evento);

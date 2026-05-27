@@ -22,6 +22,27 @@ public class EmailService {
         this.pdfService = pdfService;
     }
 
+    // Email de boas-vindas ao registar novo atleta
+    public void enviarBoasVindas(String destinatario, String nomeAtleta) {
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setTo(destinatario);
+            message.setSubject("Clube BelaVida — Bem-vindo!");
+            message.setText(
+                "Olá " + nomeAtleta + ",\n\n" +
+                "A tua inscrição no Clube Desportivo BelaVida foi registada com sucesso.\n\n" +
+                "Qualquer dúvida ou questão, não hesites em contactar a equipa administrativa.\n\n" +
+                "Boas sessões de treino!\n\n" +
+                "Cumprimentos,\n" +
+                "Clube BelaVida"
+            );
+            mailSender.send(message);
+        } catch (Exception e) {
+            log.error("Falha ao enviar boas-vindas para {}: {}", destinatario, e.getMessage());
+            throw new RuntimeException("Erro ao enviar email de boas-vindas.", e);
+        }
+    }
+
     // Email de cobrança de quota
     public void enviarCobranca(String destinatario, String nomeAtleta, String periodo) {
         try {

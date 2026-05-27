@@ -8,6 +8,7 @@ import { AthleteFormPage } from "./pages/AthleteForm";
 import { BillingPage } from "./pages/Billing";
 import { SchedulePage } from "./pages/Schedule";
 import { EventDetailsPage } from "./pages/EventDetails";
+// import { EscaloesPage } from "./pages/Escaloes"; // desativado — escalões geridos no Supabase
 
 export const router = createBrowserRouter([
   {
@@ -20,6 +21,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, Component: Dashboard },
       { path: "users", Component: UsersPage },
+      // { path: "escaloes", Component: EscaloesPage }, // desativado
       { path: "athletes", Component: AthletesPage },
       { path: "athletes/new", Component: AthleteFormPage },
       { path: "athletes/:id", Component: AthleteFormPage },

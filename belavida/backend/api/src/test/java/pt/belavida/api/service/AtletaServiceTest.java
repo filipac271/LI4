@@ -34,6 +34,7 @@ class AtletaServiceTest {
     @Mock QuotaRepository quotaRepository;
     @Mock EscalaoRepository escalaoRepository;
     @Mock EventoRepository eventoRepository;
+    @Mock EmailService emailService;
 
     @InjectMocks
     AtletaService atletaService;
@@ -155,6 +156,8 @@ class AtletaServiceTest {
         assertThat(quota.getEstado()).isEqualTo(pt.belavida.api.model.EstadoQuota.pendente);
         assertThat(quota.getValor()).isEqualTo(pt.belavida.api.BusinessConstants.QUOTA_VALOR_PADRAO);
         assertThat(quota.getPeriodo()).matches("\\d{4}-\\d{2}");
+
+        verify(emailService).enviarBoasVindas(any(), any());
     }
 
     @Test
