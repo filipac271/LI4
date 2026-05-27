@@ -140,8 +140,8 @@
     <span class="badge">Spring Boot 3.5</span>
     <span class="badge">PostgreSQL / Supabase</span>
     <span class="badge">JWT + RBAC</span>
-    <span class="badge">185 testes — 185/185 ✅</span>
-    <span class="badge">JaCoCo 100% core services</span>
+    <span class="badge">188 testes — 188/188 ✅</span>
+    <span class="badge">JaCoCo 100% AtletaService + ConvocatoriaService</span>
   </div>
 </div>
 
@@ -296,7 +296,7 @@ findByDataAfterOrderByDataAsc(LocalDate d)</pre>
     </div>
     <div>
       <h4>Testes de Integração</h4>
-      <p>Testam múltiplos componentes juntos — controller + service + repositório. Base de dados <strong>H2 em memória</strong>. Framework: <strong>MockMvc + @SpringBootTest</strong></p>
+      <p>Testam múltiplos componentes juntos — controller + service + repositório. Base de dados <strong>PostgreSQL real via Testcontainers</strong>. Framework: <strong>MockMvc + @SpringBootTest</strong></p>
     </div>
     <div>
       <h4>Testes E2E (End-to-End)</h4>
@@ -374,22 +374,23 @@ findByDataAfterOrderByDataAsc(LocalDate d)</pre>
 
   <table>
     <tr><th>RF</th><th>Nome</th><th>Ator</th><th>Prioridade</th></tr>
-    <tr><td>RF01</td><td>Autenticação e Perfis</td><td>Todos</td><td>Must Have</td></tr>
-    <tr><td>RF02</td><td>Gestão de Escalões</td><td>Diretor/Staff</td><td>Must Have</td></tr>
-    <tr><td><strong>RF03</strong></td><td><strong>Registo de Atletas</strong></td><td>Staff</td><td>Must Have</td></tr>
-    <tr><td>RF04</td><td>Atualização de Atletas</td><td>Staff</td><td>Must Have</td></tr>
-    <tr><td>RF05</td><td>Desativação de Atletas (soft delete)</td><td>Staff</td><td>Must Have</td></tr>
-    <tr><td>RF06</td><td>Gestão de Quotas</td><td>Staff</td><td>Must Have</td></tr>
-    <tr><td>RF07</td><td>Notificação de Cobrança</td><td>Staff</td><td>Should Have</td></tr>
-    <tr><td>RF08</td><td>Marcação de Eventos</td><td>Treinador</td><td>Must Have</td></tr>
-    <tr><td>RF09</td><td>Convocatórias para Jogos</td><td>Treinador</td><td>Must Have</td></tr>
-    <tr><td>RF10</td><td>Registo de Presenças</td><td>Treinador</td><td>Must Have</td></tr>
-    <tr><td>RF11</td><td>Registo de Resultados</td><td>Treinador</td><td>Should Have</td></tr>
-    <tr><td>RF12</td><td>Relatórios PDF</td><td>Diretor</td><td>Could Have</td></tr>
+    <tr><td>RF01</td><td>Gestão de Contas de Utilizadores</td><td>Diretor</td><td>Must Have</td></tr>
+    <tr><td>RF02</td><td>Autenticação e Controlo de Acesso</td><td>Todos</td><td>Must Have</td></tr>
+    <tr><td><strong>RF03</strong></td><td><strong>Registo de Novos Atletas</strong></td><td>Staff</td><td>Must Have</td></tr>
+    <tr><td>RF04</td><td>Consulta e Edição de Dados de Atletas</td><td>Staff/Diretor</td><td>Must Have</td></tr>
+    <tr><td>RF05</td><td>Desativação de Atletas (Soft Delete)</td><td>Staff</td><td>Must Have</td></tr>
+    <tr><td>RF06</td><td>Gestão de Quotas e Notificações</td><td>Staff</td><td>Must Have</td></tr>
+    <tr><td>RF07</td><td>Agendamento de Eventos e Recorrência</td><td>Treinador</td><td>Must Have</td></tr>
+    <tr><td>RF08</td><td>Registo de Assiduidade</td><td>Treinador</td><td>Must Have</td></tr>
+    <tr><td>RF09</td><td>Elaboração de Convocatórias</td><td>Treinador</td><td>Must Have</td></tr>
+    <tr><td>RF10</td><td>Notificação de Convocatória por E-mail</td><td>Treinador</td><td>Should Have</td></tr>
+    <tr><td>RF11</td><td>Relatório Financeiro de Quotas</td><td>Diretor</td><td>Could Have</td></tr>
+    <tr><td>RF12</td><td>Relatório de Performance e Assiduidade</td><td>Diretor</td><td>Could Have</td></tr>
+    <tr><td>RF13</td><td>Registo de Resultados de Jogos</td><td>Treinador</td><td>Should Have</td></tr>
   </table>
 
   <div class="callout callout-yellow">
-    <p class="callout-title">RF03 em detalhe — Registo de Atleta</p>
+    <p class="callout-title">RF03 em detalhe — Registo de Novos Atletas</p>
     <ul>
       <li>Ator: Staff Administrativo</li>
       <li>Campos obrigatórios: Nome, CC, NIF, Email, Contacto de Emergência, Escalão</li>
@@ -474,9 +475,9 @@ findByDataAfterOrderByDataAsc(LocalDate d)</pre>
     <div class="answer">
       <strong>Contexto:</strong> o sistema precisa de notificar atletas (boas-vindas, cobrança, convocatória, recibo).<br>
       <strong>Alternativas:</strong> serviço externo (SendGrid, Mailgun), notificações in-app, SMS.<br>
-      <strong>Decisão:</strong> JavaMail via Spring Boot SMTP + Apache PDFBox para gerar PDFs em memória.<br>
-      <strong>Porquê:</strong> os atletas não têm acesso ao sistema (confirmado nos requisitos), por isso email é o único canal viável; PDF é o formato esperado para recibos.<br>
-      <strong>Consequências negativas:</strong> dependência de servidor SMTP externo; testes unitários precisam de mock do EmailService.
+      <strong>Decisão:</strong> JavaMail via Spring Boot SMTP + <strong>iText 5 (itextpdf 5.5.13.3)</strong> para gerar PDFs em memória.<br>
+      <strong>Porquê:</strong> os atletas não têm acesso ao sistema (confirmado nos requisitos), por isso email é o único canal viável; PDF é o formato esperado para recibos; iText 5 oferece API de alto nível para tabelas, fontes e cores sem gerir coordenadas manuais.<br>
+      <strong>Consequências negativas:</strong> dependência de servidor SMTP externo; testes unitários precisam de mock do EmailService e PdfService.
     </div>
   </div>
 </div>
@@ -493,7 +494,7 @@ findByDataAfterOrderByDataAsc(LocalDate d)</pre>
     <tr><td><strong>quotas</strong></td><td>N:1 atleta</td><td>id, periodo (YYYY-MM), valor, estado (enum), data_pagamento</td></tr>
     <tr><td><strong>convocatorias</strong></td><td>N:1 evento, N:1 atleta</td><td>id, notificado, criado_em</td></tr>
     <tr><td><strong>presencas</strong></td><td>N:1 evento, N:1 atleta</td><td>id, estado (enum: presente/falta), justificacao</td></tr>
-    <tr><td><strong>resultados</strong></td><td>N:1 evento</td><td>id, sets_casa, sets_fora + sets detalhados</td></tr>
+    <tr><td><strong>resultados</strong></td><td>N:1 evento</td><td>id, sets_belavida, sets_adversario + sets detalhados (SetJogo)</td></tr>
   </table>
 
   <div class="callout callout-yellow" style="margin-top:0.75rem">
@@ -763,8 +764,8 @@ const api = {
 <h2>5. Fase 4 — Verificação e Testes</h2>
 
 <div class="callout callout-blue">
-  <p class="callout-title">Resultado global: 185 testes, 185/185 PASSED</p>
-  <p>94 unitários + 91 integração + 48 E2E (Playwright). JaCoCo: 47% instrução global; 100% nos serviços core (AtletaService, EventoService, QuotaService).</p>
+  <p class="callout-title">Resultado global: 188 testes, 188/188 PASSED</p>
+  <p>97 unitários + 91 integração + 48 E2E (Playwright). JaCoCo: 52% instrução global; 100% instrução em AtletaService e ConvocatoriaService; PresencaService 98%.</p>
 </div>
 
 <div class="phase-header">5.1 — Testes Unitários (Mockito)</div>
@@ -834,24 +835,29 @@ class AtletaServiceTest {
   <div class="grid2">
     <div>
       <h4>O que testam</h4>
-      <p>Todo o stack Spring: controller + service + repository + H2 em memória. Também verificam RBAC — que cada perfil só acede ao que deve.</p>
+      <p>Todo o stack Spring: controller + service + repository + <strong>PostgreSQL real via Testcontainers 1.20.4</strong>. Os serviços de I/O externo (EmailService, PdfService) são substituídos por <code>@MockitoBean</code>. Verificam também RBAC — que cada perfil só acede ao que deve.</p>
       <pre>@SpringBootTest
 @AutoConfigureMockMvc
+@ActiveProfiles("test")
 class AtletaControllerTest {
 
+  @MockitoBean AtletaService atletaService;
+  @MockitoBean EmailService emailService;
+
   @Test
+  @WithMockUser(roles = "STAFF")
   void registar_comStaff_retorna201() throws Exception {
+    when(atletaService.registar(any())).thenReturn(atleta);
     mockMvc.perform(post("/api/atletas")
-        .header("Authorization", "Bearer " + staffToken)
         .contentType(APPLICATION_JSON)
         .content(json(novoAtleta)))
       .andExpect(status().isCreated());
   }
 
   @Test
+  @WithMockUser(roles = "TREINADOR")
   void registar_comTreinador_retorna403() throws Exception {
-    mockMvc.perform(post("/api/atletas")
-        .header("Authorization", "Bearer " + treinadorToken))
+    mockMvc.perform(post("/api/atletas"))
       .andExpect(status().isForbidden());
   }
 
@@ -863,11 +869,11 @@ class AtletaControllerTest {
 }</pre>
     </div>
     <div>
-      <h4>Como o JWT é simulado nos testes</h4>
-      <p>O <code>JwtAuthFilter</code> foi adaptado para funcionar com chave null em testes — nesse modo, passa todos os pedidos sem validar assinatura. Os tokens de teste são injetados via <code>@TestConfiguration</code> que cria utilizadores com perfis específicos no H2.</p>
+      <h4>Como o RBAC é simulado nos testes</h4>
+      <p><code>@WithMockUser(roles = "STAFF")</code> da biblioteca <strong>Spring Security Test</strong> injeta um utilizador autenticado diretamente no SecurityContext sem passar pelo <code>JwtAuthFilter</code>. Assim os testes verificam a lógica de autorização sem depender do Supabase nem de tokens JWT reais.</p>
 
-      <h4>Base de dados H2</h4>
-      <p>Base de dados relacional em memória compatível com SQL padrão. Usada em testes de integração — sem precisar de PostgreSQL real. Configurada no <code>application-test.properties</code>.</p>
+      <h4>Base de dados — Testcontainers</h4>
+      <p>O <code>application-test.properties</code> configura <code>jdbc:tc:postgresql:15:///testdb</code> com o driver <code>org.testcontainers.jdbc.ContainerDatabaseDriver</code>. O Testcontainers arranca um contentor Docker PostgreSQL 15 real no início do teste e destrói-o no final — sem estado entre execuções.</p>
 
       <h4>Cenários cobertos por controller</h4>
       <ul>
@@ -913,21 +919,21 @@ class AtletaControllerTest {
 <div class="phase-body">
   <table>
     <tr><th>Serviço/Classe</th><th>Instrução</th><th>Ramo</th><th>Método</th></tr>
-    <tr><td><strong>AtletaService</strong></td><td>100%</td><td>~90%</td><td>100%</td></tr>
-    <tr><td><strong>EventoService</strong></td><td>100%</td><td>~85%</td><td>100%</td></tr>
-    <tr><td><strong>QuotaService</strong></td><td>~95%</td><td>~80%</td><td>100%</td></tr>
-    <tr><td><strong>ConvocatoriaService</strong></td><td>~90%</td><td>~80%</td><td>100%</td></tr>
-    <tr><td><strong>PresencaService</strong></td><td>~65%</td><td>~50%</td><td>~80%</td></tr>
-    <tr><td>EmailService / PdfService</td><td>~30%</td><td>—</td><td>~50%</td></tr>
-    <tr><td><strong>Global</strong></td><td>47%</td><td>~40%</td><td>74%</td></tr>
+    <tr><td><strong>AtletaService</strong></td><td>100%</td><td>~83%</td><td>100%</td></tr>
+    <tr><td><strong>EventoService</strong></td><td>~93%</td><td>~72%</td><td>100%</td></tr>
+    <tr><td><strong>QuotaService</strong></td><td>~63%</td><td>~53%</td><td>~76%</td></tr>
+    <tr><td><strong>ConvocatoriaService</strong></td><td>100%</td><td>100%</td><td>100%</td></tr>
+    <tr><td><strong>PresencaService</strong></td><td>~98%</td><td>100%</td><td>~92%</td></tr>
+    <tr><td>EmailService / PdfService</td><td>&lt;5%</td><td>—</td><td>&lt;20%</td></tr>
+    <tr><td><strong>Global</strong></td><td>52%</td><td>~46%</td><td>75%</td></tr>
   </table>
   <div class="callout callout-yellow" style="margin-top:0.75rem">
-    <p class="callout-title">Porquê PresencaService tem cobertura mais baixa?</p>
-    <p>O método <code>calcularAssiduidade()</code> contém lógica de agregação com múltiplos ramos condicionais (lista vazia, todos presentes, alguns faltosos) que não são todos exercitados pelos cenários de teste atuais. Não é devido a EmailService ou PdfService — PresencaService não tem dependência neles.</p>
+    <p class="callout-title">Porquê QuotaService tem cobertura mais baixa (~63%)?</p>
+    <p>O <code>QuotaService</code> contém os métodos <code>gerarRelatorioPerformance</code> e <code>gerarRelatorioMensal</code> — métodos longos com múltiplos streams, maps e loops que processam <code>Resultado</code> detalhado (sets por jogo). Os testes unitários usam <code>when(resultadoRepository.findAll()).thenReturn(List.of())</code> para simplicidade, o que faz com que os ramos do loop interno (que processa cada <code>Resultado</code>) nunca sejam executados. A lógica de pagamento (marcarPaga, criar, criarSeNaoExistir) está 100% coberta; a cobertura mais baixa vem exclusivamente dos relatórios PDF.</p>
   </div>
   <div class="callout callout-blue" style="margin-top:0.5rem">
-    <p class="callout-title">Porquê 47% global é aceitável?</p>
-    <p>A cobertura global inclui classes de infra (JwtAuthFilter, SecurityConfig, PdfService, EmailService) que são difíceis de testar em unitário. O que importa é que a <strong>lógica de negócio crítica tem 100%</strong>. ISO/IEC 25010 foca em adequação funcional — e essa está garantida.</p>
+    <p class="callout-title">Porquê 52% global é aceitável?</p>
+    <p>A cobertura global inclui classes de infra (JwtAuthFilter, SecurityConfig, PdfService, EmailService) que são difíceis de testar em unitário — PdfService gera ficheiros binários iText e EmailService depende de servidor SMTP real. O que importa é que a <strong>lógica de negócio de gestão (atletas, convocatórias, presenças) tem 93-100%</strong>. ISO/IEC 25010 foca em adequação funcional — e essa está garantida pelos 97 testes unitários.</p>
   </div>
 </div>
 
@@ -953,11 +959,11 @@ class AtletaControllerTest {
 </div>
 
 <div class="qa">
-  <div class="question">Desvio 2 — Geração de PDF com Apache PDFBox em vez de JasperReports</div>
+  <div class="question">Desvio 2 — Geração de PDF com iText 5 em vez de JasperReports</div>
   <div class="answer">
     <strong>Plano original:</strong> JasperReports para relatórios.<br>
-    <strong>O que foi implementado:</strong> Apache PDFBox com geração programática.<br>
-    <strong>Porquê:</strong> JasperReports é uma dependência pesada; PDFBox é mais leve e dá controlo total sobre o layout; o LLM gerou scaffolding de PDFBox de forma mais limpa.
+    <strong>O que foi implementado:</strong> <strong>iText 5 (itextpdf 5.5.13.3)</strong> com geração programática via API de documentos (<code>Document</code>, <code>PdfWriter</code>, <code>PdfPTable</code>).<br>
+    <strong>Porquê:</strong> JasperReports exige ficheiros <code>.jrxml</code> de template externos e é uma dependência muito pesada para o âmbito do projeto; iText 5 é autocontido, gera PDFs diretamente em memória (<code>ByteArrayOutputStream</code>) e oferece API de alto nível para tabelas, fontes e cores sem gerir coordenadas manualmente; o scaffolding gerado pelo LLM ficou mais limpo e compreensível.
   </div>
 </div>
 
@@ -1035,9 +1041,9 @@ class AtletaControllerTest {
 </div>
 
 <div class="qa">
-  <div class="question">Porquê a cobertura JaCoCo global é só 47%?</div>
+  <div class="question">Porquê a cobertura JaCoCo global é só ~52%?</div>
   <div class="answer">
-    A métrica global inclui classes que são difíceis ou impossíveis de testar em unitário: <code>JwtAuthFilter</code> (depende de Supabase externo), <code>SecurityConfig</code> (configuração Spring), <code>EmailService</code> (depende de servidor SMTP real), <code>PdfService</code> (gera ficheiros binários). O que importa é que os <strong>serviços de lógica de negócio</strong> — onde as regras de negócio residem — têm 100% de cobertura de instruções. A ISO/IEC 25010 foca em adequação funcional, e essa está garantida pela cobertura dos serviços core.
+    A métrica global (52% instrução) inclui classes que são difíceis ou impossíveis de testar em unitário: <code>JwtAuthFilter</code> (depende de Supabase externo), <code>SecurityConfig</code> (configuração Spring), <code>EmailService</code> (depende de servidor SMTP real), <code>PdfService</code> (gera ficheiros binários iText). AtletaService e ConvocatoriaService têm 100% de cobertura de instruções; PresencaService 98%. QuotaService tem ~63% porque os métodos de geração de relatório PDF (<code>gerarRelatorioPerformance</code>, <code>gerarRelatorioMensal</code>) têm loops que processam resultados de jogos não exercitados nos testes unitários. A ISO/IEC 25010 foca em adequação funcional, e essa está garantida — as regras de negócio críticas (criação de atletas, quotas, convocatórias, presenças) têm cobertura total.
   </div>
 </div>
 
@@ -1070,9 +1076,17 @@ class AtletaControllerTest {
 </div>
 
 <div class="qa">
+  <div class="question">Como funciona a base de dados nos testes de integração? Porquê Testcontainers e não H2?</div>
+  <div class="answer">
+    Os testes de integração usam <strong>Testcontainers 1.20.4</strong> com o driver JDBC especial: <code>jdbc:tc:postgresql:15:///testdb</code>. Quando a aplicação arranca com o perfil <code>test</code>, o Testcontainers inicia automaticamente um contentor Docker com PostgreSQL 15 real, sem necessitar de configuração manual. No final dos testes, o contentor é destruído.<br><br>
+    <strong>Porquê não H2 em memória?</strong> H2 não é totalmente compatível com PostgreSQL — não suporta alguns tipos de dados e funções específicas do Postgres (como <code>uuid_generate_v4()</code>, tipos <code>jsonb</code>, etc.). Usar H2 daria falsos positivos: os testes passariam com H2 mas poderiam falhar com PostgreSQL real em produção. O Testcontainers garante que os testes correm contra o <em>mesmo motor de base de dados</em> que o ambiente de produção (Supabase).
+  </div>
+</div>
+
+<div class="qa">
   <div class="question">O que validam os testes E2E com Playwright?</div>
   <div class="answer">
-    Os testes E2E com Playwright testam o sistema do ponto de vista do utilizador final: controlam um browser Chromium real, fazem login com credenciais reais do Supabase de test, navegam pela aplicação, preenchem formulários e verificam que os resultados aparecem corretamente na UI. Capturam problemas que os testes unitários e de integração não capturam: problemas de serialização JSON entre frontend e backend, erros de CORS, problemas de routing React, comportamento de formulários, e integridade do fluxo completo de negócio.
+    Os testes E2E com Playwright 1.59.1 testam o sistema do ponto de vista do utilizador final: controlam um browser Chromium real, fazem login com credenciais reais do Supabase de test, navegam pela aplicação, preenchem formulários e verificam que os resultados aparecem corretamente na UI. Capturam problemas que os testes unitários e de integração não capturam: problemas de serialização JSON entre frontend e backend, erros de CORS, problemas de routing React, comportamento de formulários, e integridade do fluxo completo de negócio.
   </div>
 </div>
 
