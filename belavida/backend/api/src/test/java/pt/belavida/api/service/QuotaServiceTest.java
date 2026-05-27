@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import pt.belavida.api.model.Atleta;
 import pt.belavida.api.model.Convocatoria;
+import pt.belavida.api.model.Escalao;
 import pt.belavida.api.model.EstadoPresenca;
 import pt.belavida.api.model.EstadoQuota;
 import pt.belavida.api.model.Presenca;
@@ -17,6 +18,7 @@ import pt.belavida.api.repository.AtletaRepository;
 import pt.belavida.api.repository.ConvocatoriaRepository;
 import pt.belavida.api.repository.PresencaRepository;
 import pt.belavida.api.repository.QuotaRepository;
+import pt.belavida.api.repository.ResultadoRepository;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -39,11 +41,13 @@ class QuotaServiceTest {
     @Mock PdfService pdfService;
     @Mock PresencaRepository presencaRepository;
     @Mock ConvocatoriaRepository convocatoriaRepository;
+    @Mock ResultadoRepository resultadoRepository;
 
     @InjectMocks
     QuotaService quotaService;
 
     private Atleta atletaFixture;
+    private Escalao escalaoFixture;
     private UUID atletaId;
     private UUID quotaId;
 
@@ -52,12 +56,17 @@ class QuotaServiceTest {
         atletaId = UUID.randomUUID();
         quotaId  = UUID.randomUUID();
 
+        escalaoFixture = new Escalao();
+        escalaoFixture.setId(UUID.randomUUID());
+        escalaoFixture.setNome("Seniores");
+
         atletaFixture = new Atleta();
         atletaFixture.setId(atletaId);
         atletaFixture.setNome("Ana Silva");
         atletaFixture.setEmail("ana@belavida.pt");
         atletaFixture.setNif("123456789");
         atletaFixture.setAtivo(true);
+        atletaFixture.setEscalao(escalaoFixture);
     }
 
     // ------------------------------------------------------------------ listarPendentes
@@ -189,6 +198,30 @@ class QuotaServiceTest {
             .hasMessage("Já existe uma quota para este atleta neste período.");
     }
 
+    // ------------------------------------------------------------------ criarSeNaoExistir
+
+    @Test
+    @DisplayName("criarSeNaoExistir — cria quota quando ainda não existe")
+    void criarSeNaoExistir_quotaNaoExiste_cria() {
+        when(atletaRepository.findById(atletaId)).thenReturn(Optional.of(atletaFixture));
+        when(quotaRepository.existsByAtletaAndPeriodo(atletaFixture, "2026-05")).thenReturn(false);
+
+        quotaService.criarSeNaoExistir(atletaId, "2026-05", 50.0);
+
+        verify(quotaRepository).save(any());
+    }
+
+    @Test
+    @DisplayName("criarSeNaoExistir — não guarda quando quota já existe (sem exceção)")
+    void criarSeNaoExistir_quotaJaExiste_naoGuarda() {
+        when(atletaRepository.findById(atletaId)).thenReturn(Optional.of(atletaFixture));
+        when(quotaRepository.existsByAtletaAndPeriodo(atletaFixture, "2026-05")).thenReturn(true);
+
+        quotaService.criarSeNaoExistir(atletaId, "2026-05", 50.0);
+
+        verify(quotaRepository, never()).save(any());
+    }
+
     // ------------------------------------------------------------------ marcarPaga
 
     @Test
@@ -284,24 +317,29 @@ class QuotaServiceTest {
     // ------------------------------------------------------------------ gerarRelatorioPerformance
 
     @Test
-    @DisplayName("gerarRelatorioPerformance — calcula assiduidade corretamente e gera PDF")
-    void gerarRelatorioPerformance_comDados_calculaEGeraPdf() {
+    @DisplayName("gerarRelatorioPerformance — calcula assiduidade 50% quando 1 presente e 1 falta")
+    void gerarRelatorioPerformance_comPresencas_calculaAssiduidade50() {
         Presenca presente = new Presenca(); presente.setEstado(EstadoPresenca.presente);
         Presenca faltou   = new Presenca(); faltou.setEstado(EstadoPresenca.falta);
 
         when(atletaRepository.findByAtivo(true)).thenReturn(List.of(atletaFixture));
         when(presencaRepository.findByAtleta(atletaFixture)).thenReturn(List.of(presente, faltou));
         when(convocatoriaRepository.findByAtleta(atletaFixture)).thenReturn(List.of(new Convocatoria()));
-        when(pdfService.gerarRelatorioPerformance(any())).thenReturn(new byte[]{1, 2, 3});
+        when(resultadoRepository.findAll()).thenReturn(List.of());
+        when(pdfService.gerarRelatorioPerformance(any(), any(), any())).thenReturn(new byte[]{1, 2, 3});
 
         byte[] pdf = quotaService.gerarRelatorioPerformance();
 
         assertThat(pdf).isNotEmpty();
-        verify(pdfService).gerarRelatorioPerformance(argThat(lista -> {
-            Map<String, Object> dado = lista.get(0);
-            return (int) dado.get("assiduidade") == 50
-                && (int) ((List<?>) convocatoriaRepository.findByAtleta(atletaFixture)).size() == 1;
-        }));
+        verify(pdfService).gerarRelatorioPerformance(
+            argThat(lista -> {
+                Map<String, Object> dado = lista.get(0);
+                return (int) dado.get("assiduidade") == 50
+                    && (int) dado.get("convocacoes") == 1;
+            }),
+            any(),
+            any()
+        );
     }
 
     @Test
@@ -310,14 +348,32 @@ class QuotaServiceTest {
         when(atletaRepository.findByAtivo(true)).thenReturn(List.of(atletaFixture));
         when(presencaRepository.findByAtleta(atletaFixture)).thenReturn(List.of());
         when(convocatoriaRepository.findByAtleta(atletaFixture)).thenReturn(List.of());
-        when(pdfService.gerarRelatorioPerformance(any())).thenReturn(new byte[0]);
+        when(resultadoRepository.findAll()).thenReturn(List.of());
+        when(pdfService.gerarRelatorioPerformance(any(), any(), any())).thenReturn(new byte[0]);
 
         quotaService.gerarRelatorioPerformance();
 
-        verify(pdfService).gerarRelatorioPerformance(argThat(lista -> {
-            Map<String, Object> dado = lista.get(0);
-            return (int) dado.get("assiduidade") == 0;
-        }));
+        verify(pdfService).gerarRelatorioPerformance(
+            argThat(lista -> (int) lista.get(0).get("assiduidade") == 0),
+            any(),
+            any()
+        );
+    }
+
+    @Test
+    @DisplayName("gerarRelatorioPerformance — sem atletas ativos gera PDF com listas vazias")
+    void gerarRelatorioPerformance_semAtletas_listaVazia() {
+        when(atletaRepository.findByAtivo(true)).thenReturn(List.of());
+        when(resultadoRepository.findAll()).thenReturn(List.of());
+        when(pdfService.gerarRelatorioPerformance(any(), any(), any())).thenReturn(new byte[0]);
+
+        quotaService.gerarRelatorioPerformance();
+
+        verify(pdfService).gerarRelatorioPerformance(
+            argThat(List::isEmpty),
+            argThat(List::isEmpty),
+            argThat(List::isEmpty)
+        );
     }
 
     // ------------------------------------------------------------------ gerarRelatorioMensal
@@ -325,7 +381,7 @@ class QuotaServiceTest {
     @Test
     @DisplayName("gerarRelatorioMensal — filtra quotas pelo período e gera PDF")
     void gerarRelatorioMensal_comQuotas_filtraPeriodoEGeraPdf() {
-        Quota q1 = quotaComEstado(EstadoQuota.paga);   q1.setAtleta(atletaFixture); q1.setPeriodo("2026-04");
+        Quota q1 = quotaComEstado(EstadoQuota.paga);     q1.setAtleta(atletaFixture); q1.setPeriodo("2026-04");
         Quota q2 = quotaComEstado(EstadoQuota.pendente); q2.setAtleta(atletaFixture); q2.setPeriodo("2026-03");
 
         when(quotaRepository.findAll()).thenReturn(List.of(q1, q2));
