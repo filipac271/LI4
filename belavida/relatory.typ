@@ -593,7 +593,7 @@ _Critérios de Aceitação:_
 + O sistema deve apresentar uma listagem dos atletas com a respetiva percentagem 
   de presenças em treinos.
 + O sistema deve mostrar o número total de jogos para os quais cada atleta foi
-  convocado na época atual.
+  convocado.
 
 ==== Treinador (Registo de Resultados)
 
@@ -755,7 +755,7 @@ A base de qualquer sistema interno seguro começa no controlo de quem lhe acede.
     #v(10pt)
   #text(style: "normal", weight: "bold")[Análise e Evolução do Prompt:]
   
-  #text(style: "normal")[Em relação ao texto mantivemos o mesmo sem ser preciso nenhuma alteração. Já em relação aos requisitos, estes foram apresentados em lista e foram questionados antes de serem colocados no relatório. As questões e exclarecimentos de duvidas feitas podem ser vistos a seguir.]
+  #text(style: "normal")[Em relação ao texto mantivemos o mesmo sem ser preciso nenhuma alteração. Já em relação aos requisitos, estes foram apresentados em lista e foram questionados antes de serem colocados no relatório. As questões e esclarecimentos de dúvidas feitas podem ser vistos a seguir.]
 ]
 
 #figure(
@@ -936,7 +936,7 @@ Para o Treinador, o sistema centraliza o agendamento de eventos, permitindo a au
       + Configuração de periodicidade para treinos.
       + Geração automática de ocorrências e possibilidade de edição individual.
     ],
-    [*Relevância para a aplicação:*], [Reduz o esforço administrativo, planeando a rotina de treinos de uma só vez para toda a época, com toda a calendarização organizada por escalão.]
+    [*Relevância para a aplicação:*], [Reduz o esforço administrativo, planeando a rotina de treinos de uma só vez com antecedência, com toda a calendarização organizada por escalão.]
   )
 )
 
@@ -1019,7 +1019,7 @@ Uma vez fechada a convocatória, o sistema notifica automaticamente os atletas s
     a criação de um requisito dedicado, ancorado na User Story 8 (US07), que responsabiliza
     o treinador pelo controlo de presenças e faltas.
   - *Imprecisão no Canal de Notificação:* O requisito de convocatória estava 
-    subespeficado, sem definir o meio de comunicação. O prompt corrigiu esta 
+    subespecificado, sem definir o meio de comunicação. O prompt corrigiu esta 
     ambiguidade ao decidir explicitamente pelo envio de e-mails via SMTP, 
     descartando alternativas como SMS devido aos custos de APIs pagas.]
 ]
@@ -1058,7 +1058,7 @@ Com a saúde financeira acompanhada, a Direção necessita igualmente de avaliar
     [*Área do sistema:*], [Relatórios e Monitorização],
     [*Requisitos de sistema:*], [
       + O sistema deve apresentar a percentagem de presenças em treinos por atleta.
-      + O sistema deve apresentar o número total de jogos para os quais cada atleta foi convocado na época atual.
+      + O sistema deve apresentar o número total de jogos para os quais cada atleta foi convocado.
     ],
     [*Relevância para a aplicação:*], [Permite avaliar o nível de compromisso da equipa de forma fidedigna, com base em dados objetivos.]
   )
@@ -1124,7 +1124,7 @@ A especificação dos Requisitos Não Funcionais define os atributos de qualidad
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if col == 0 { luma(240) } else { white },
 
-    [*Requisito Não Funcional:*], [A interface do sistema deve ser obrigatoriamente responsiva e otimizada para ecrãs de menor dimensão (smartphones e tablets).],
+    [*Requisito Não Funcional:*], [A interface do sistema deve ser obrigatoriamente responsiva e otimizada para ecrãs de menor dimensão (smartphones).],
     
     [*Relevância para a aplicação:*], [É fundamental que o Treinador consiga aceder ao sistema e registar as presenças de forma expedita e confortável enquanto está de pé no pavilhão durante os treinos, sem depender de um computador portátil.]
   )
@@ -1145,46 +1145,19 @@ A especificação dos Requisitos Não Funcionais define os atributos de qualidad
 )
 
 #figure(
-  caption: [RNF03 - Segurança e Encriptação],
+  caption: [RNF03 - Segurança],
   table(
     columns: (30%, 70%),
     align: (col, row) => if col == 0 { right } else { left },
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if col == 0 { luma(240) } else { white },
 
-    [*Requisito Não Funcional:*], [Todas as palavras-passe dos utilizadores (Direção, Staff e Treinador) devem ser encriptadas na base de dados.],
+    [*Requisito Não Funcional:*], [Todas as palavras-passe dos utilizadores (Direção, Staff e Treinador) devem ser armazenadas em formato de hash na base de dados.],
     
     [*Relevância para a aplicação:*], [Previne o roubo de identidades e o acesso indevido à plataforma e aos dados sensíveis do clube, caso a infraestrutura sofra algum tipo de vulnerabilidade ou ataque cibernético.]
   )
 )
 
-#figure( 
-  caption: [RNF04 - Desempenho e Tempos de Resposta],
-  table(
-    columns: (30%, 70%),
-    align: (col, row) => if col == 0 { right } else { left },
-    stroke: (dash: "densely-dotted", thickness: 0.75pt),
-    fill: (col, row) => if col == 0 { luma(240) } else { white },
-
-    [*Requisito Não Funcional:*], [O sistema deve processar listagens e submissões de formulários com um tempo de resposta máximo de 2 segundos.],
-    
-    [*Relevância para a aplicação:*], [Garante a fluidez de utilização. Um sistema lento ou que encrave frequentemente causaria frustração no momento de registar presenças no pavilhão ou durante o atendimento administrativo, podendo levar à rejeição da plataforma.]
-  )
-)
-
-#figure(
-  caption: [RNF05 - Disponibilidade],
-  table(
-    columns: (30%, 70%),
-    align: (col, row) => if col == 0 { right } else { left },
-    stroke: (dash: "densely-dotted", thickness: 0.75pt),
-    fill: (col, row) => if col == 0 { luma(240) } else { white },
-
-    [*Requisito Não Funcional:*], [A plataforma deve estar acessível via Web 24 horas por dia, 7 dias por semana, com uma taxa de disponibilidade de 99%.],
-    
-    [*Relevância para a aplicação:*], [O Treinador pode necessitar de fechar uma convocatória na sexta-feira à noite, e a Direção pode querer consultar o balanço financeiro a um domingo. A plataforma não pode estar dependente de estar instalada num computador físico fechado no pavilhão.]
-  )
-)
 
 == Validação dos Requisitos Estabelecidos
 
@@ -1266,8 +1239,7 @@ dos atributos.
 //   caption: [Modelo de Domínio do sistema BelaVida]
 // )
 
-A simplicidade da notação utilizada permite que o modelo seja lido diretamente.
-Por este motivo, apenas se comentam as situações particulares que merecem destaque.
+As entidades, relações e atributos do modelo de domínio descrevem-se de seguida, destacando as situações particulares que merecem nota.
 
 A entidade *Escalão* ocupa uma posição central no modelo: é a partir dela que se
 organizam tanto os *Atletas* como os *Eventos*, o que reflete a necessidade
@@ -1556,8 +1528,7 @@ aos indicadores operacionais do _dashboard_, com o Diretor a dispor adicionalmen
 de vistas de gestão estratégica (performance e assiduidade por escalão). A
 pós-condição reflete o resultado esperado pelos dois requisitos: a apresentação
 dos indicadores calculados em tempo real. O fluxo de exceção aborda o cenário
-de ausência de dados, que ocorre no início de cada época desportiva antes de
-qualquer registo ser efetuado.
+de ausência de dados, que ocorre quando ainda não existem registos no sistema.
 
 #casoDeUso(
   nome: "UC03: Consultar Dashboards de Gestão",
@@ -1576,7 +1547,7 @@ qualquer registo ser efetuado.
     (
       "1",
       [[Falta de Dados] (passo 2) \
-       *2.1.* O sistema deteta que ainda não existem registos na época atual. \
+       *2.1.* O sistema deteta que ainda não existem registos no sistema. \
        *2.2.* O sistema exibe os gráficos a zero com a indicação
        "Sem dados suficientes".]
     ),
@@ -1676,7 +1647,7 @@ simulação de entrevista com o Staff como necessidade crítica.
   desc: "Processo de remover um atleta das operações diárias sem apagar o
   seu histórico financeiro e desportivo.",
   pre: "O atleta selecionado encontra-se com o estado 'Ativo'.",
-  pos: "O estado do atleta transita para 'Inativo'; o histório é preservado nos relatórios.",
+  pos: "O estado do atleta transita para 'Inativo'; o histórico é preservado nos relatórios.",
   normal: [
     1. Staff seleciona o atleta na lista geral.
     2. Staff aciona a opção "Desativar Atleta".
@@ -1797,7 +1768,7 @@ subsequentes. O primeiro fluxo de exceção tem origem na regra de negócio que
 impede a criação de eventos no passado — registar um treino retroativamente
 inviabilizaria o registo correto de presenças. O fluxo alternativo de recorrência
 foi identificado na simulação com o Treinador como necessidade crítica para
-planear a época sem ter de criar cada treino individualmente.
+planear os treinos com antecedência sem ter de criar cada um individualmente.
 
 #casoDeUso(
   nome: "UC08: Agendar Evento Desportivo",
@@ -2356,7 +2327,7 @@ A inclusão deste diagrama não é meramente ilustrativa, funcionando como a "pl
 #prompt-box[
   Vamos considerar que o próximo passo é desenvolver um diagrama de componentes. Tendo em conta o que já desenvolvemos acho que o sistema tem 4 componentes o backend o frontend, a base de dados e o serviço de emails. Certifica que estes 4 componentes estão corretos e dá me um código em plantuml que ilustre o diagrama de componentes. Caso aches que falta algum componente diz me e explica o porquê.
 
-  Por fim, faz um pequeno texto onde expliques cada um dos componentes e as ligações entre eles, como a lógica dos lollipops funciona no caso. Acrescenta também um pequeno parágrafo a explicar o porquê de termos escolhido fazer um diagrama de componenentes.
+  Por fim, faz um pequeno texto onde expliques cada um dos componentes e as ligações entre eles, como a lógica dos lollipops funciona no caso. Acrescenta também um pequeno parágrafo a explicar o porquê de termos escolhido fazer um diagrama de componentes.
 ]
 
 
@@ -2601,7 +2572,7 @@ Já o processo de *Registo de Presenças* ilustra um fluxo de trabalho diferente
 
 O modelo lógico da base de dados do Clube BelaVida foi construído a partir do diagrama de classes elaborado na secção anterior, adaptando os conceitos orientados a objetos para o modelo relacional do PostgreSQL — o SGBD (_Sistema de Gestão de Bases de Dados_) adotado, alojado na plataforma Supabase conforme definido na decisão arquitetural ADR01.
 
-A construção seguiu uma abordagem _top-down_: partindo das entidades e relações definidas no modelo de domínio e no diagrama de classes, derivou-se o esquema relacional. Esta abordagem justifica-se pela existência de um modelo conceptual previamente detalhado — o número e a complexidade das relações tornavam a abordagem _bottom-up_ mais susceptível a omissões.
+A construção seguiu uma abordagem _top-down_: partindo das entidades e relações definidas no modelo de domínio e no diagrama de classes, derivou-se o esquema relacional. Esta abordagem justifica-se pela existência de um modelo conceptual previamente detalhado — o número e a complexidade das relações tornavam a abordagem _bottom-up_ mais suscetível a omissões.
 
 A transição do diagrama de classes para o modelo relacional implicou quatro decisões de _design_ relevantes, documentadas de seguida:
 
@@ -2725,7 +2696,7 @@ O campo `estado` evolui ao longo do tempo de acordo com o ciclo de vida document
     [`id`], [`uuid`], [PK], [Identificador único gerado automaticamente], [`d4e5f6a7-...`],
     [`atleta_id`], [`uuid`], [FK `atletas`,\ NOT NULL], [Referência ao atleta; eliminar o atleta não elimina as quotas (_soft delete_)], [`c3d4e5f6-...`],
     [`periodo`], [`text`], [NOT NULL], [Mês a que a quota se refere, no formato `AAAA-MM`], [`2026-04`],
-    [`valor`], [`numeric(10,2)`], [NOT NULL,\ DEFAULT 20.00], [Valor da mensalidade em euros; por omissão 20,00€], [`20.00`],
+    [`valor`], [`numeric(10,2)`], [NOT NULL,\ DEFAULT 50.00], [Valor da mensalidade em euros; por omissão 50,00€], [`50.00`],
     [`estado`], [`text`], [NOT NULL,\ CHECK,\ DEFAULT 'pendente'], [Estado do ciclo de vida da quota], [`pendente`],
     [`data_pagamento`], [`date`], [NULL], [Data em que o pagamento foi registado pelo _staff_; nulo até ser paga], [`2026-04-05`],
     [`notificado_em`], [`timestamptz`], [NULL], [Data e hora do último envio de notificação de cobrança], [`2026-04-10 11:00:00+00`],
@@ -2878,7 +2849,7 @@ A tabela `sets_jogo` armazena o detalhe ponto a ponto de cada set de um jogo, co
 
 *`text` para campos textuais* — em PostgreSQL, o tipo `text` é equivalente a `varchar` sem limite de comprimento, mas com uma implementação interna mais eficiente. Ao contrário do Microsoft SQL Server (que usa `VARCHAR(N)` com tamanho obrigatório), o PostgreSQL não tem penalização de desempenho por usar `text` em vez de `varchar(N)`. A decisão de não impor limites de comprimento nos campos textuais (nome, e-mail, local) evita erros difíceis de diagnosticar causados por nomes ou endereços inesperadamente longos.
 
-*`numeric(10,2)` para valores monetários* — o tipo `numeric` armazena valores decimais com precisão exata, ao contrário de `float` que usa aritmética de vírgula flutuante e pode introduzir erros de arredondamento em operações monetárias. A precisão `(10,2)` suporta valores até 99 999 999,99€, mais do que suficiente para as mensalidades de 20€ do clube.
+*`numeric(10,2)` para valores monetários* — o tipo `numeric` armazena valores decimais com precisão exata, ao contrário de `float` que usa aritmética de vírgula flutuante e pode introduzir erros de arredondamento em operações monetárias. A precisão `(10,2)` suporta valores até 99 999 999,99€, mais do que suficiente para as mensalidades de 50€ do clube.
 
 *`timestamptz` para _timestamps_* — o tipo `timestamp with time zone` armazena a data e hora com informação de fuso horário, garantindo que os registos são inequívocos independentemente do servidor em que a aplicação é executada. É o tipo recomendado pelo PostgreSQL para qualquer campo de data-hora em aplicações web.
 
@@ -2913,7 +2884,7 @@ Os relacionamentos entre as entidades do modelo seguem as cardinalidades definid
 
 *`eventos` → `convocatorias` (1:N):* um jogo pode ter até 14 convocatórias (limitação validada no _backend_), mas cada convocatória pertence a um único jogo. A restrição `UNIQUE(evento_id, atleta_id)` impede que o mesmo atleta seja convocado duas vezes para o mesmo jogo.
 
-*`atletas` → `convocatorias` (1:N):* um atleta pode ser convocado para múltiplos jogos ao longo da época.
+*`atletas` → `convocatorias` (1:N):* um atleta pode ser convocado para múltiplos jogos ao longo do tempo.
 
 *`eventos` → `resultados` (1:0..1):* cada jogo tem no máximo um resultado associado. A restrição `UNIQUE(evento_id)` na tabela `resultados` garante esta cardinalidade. O resultado é opcional (0..1) porque um jogo pode ainda não ter resultado registado.
 
@@ -3082,11 +3053,11 @@ A tabela seguinte descreve os _endpoints_ principais que suportam os processos c
 
   [*GET*], [`/api/quotas/pendentes`],
   [#text(size: 8pt, fill: luma(120))[_Recebe:_] \
-  #raw(lang: "json", "[ { \"id\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\", \"atleta\": \"João Silva\", \"valor\": 20.00, \"estado\": \"PENDENTE\" } ]")],
+  #raw(lang: "json", "[ { \"id\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\", \"atleta\": \"João Silva\", \"valor\": 50.00, \"estado\": \"PENDENTE\" } ]")],
 
   [*POST*], [`/api/quotas/pagar`],
   [#text(size: 8pt, fill: luma(120))[_Envia:_] \
-  #raw(lang: "json", "{ \"idQuota\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\", \"dataPagamento\": \"2025-06-01\", \"valor\": 20.00 }")],
+  #raw(lang: "json", "{ \"idQuota\": \"a1b2c3d4-e5f6-7890-abcd-ef1234567890\", \"dataPagamento\": \"2025-06-01\", \"valor\": 50.00 }")],
 
   [*GET*], [`/api/eventos/{id}/atletas`],
   [#text(size: 8pt, fill: luma(120))[_Recebe:_] \
@@ -3336,7 +3307,7 @@ create table public.quotas (
   id uuid primary key default gen_random_uuid(),
   atleta_id uuid references public.atletas(id) not null,
   periodo text not null,
-  valor numeric(10,2) not null default 20.00,
+  valor numeric(10,2) not null default 50.00,
   estado text not null check (estado in ('pendente', 'paga', 'atraso'))
     default 'pendente',
   data_pagamento date,
@@ -3815,7 +3786,7 @@ A primeira implementação do `EmailService` usava `SimpleMailMessage` para todo
   #v(10pt)
   #text(style: "normal", weight: "bold")[Análise e Evolução do Prompt:]
 
-  #text(style: "normal")[O _prompt_ inicial gerou um serviço que usava `SimpleMailMessage` para todos os casos. O Claude Code explicou que `MimeMessage` com `MimeMessageHelper(message, true)` — o parâmetro `true` activa o modo _multipart_ MIME — é necessário para enviar anexos. `ByteArrayDataSource` converte o `byte[]` do PDF num `DataSource` que o `addAttachment` aceita. Os métodos `enviarCobranca` e `enviarConvocatoria` mantiveram o `SimpleMailMessage` por serem texto simples — usar a API mais complexa onde não é necessário seria complexidade injustificada. Foi também discutida a alternativa de notificações por SMS, descartada pelos custos recorrentes de API. Numa iteração posterior foi adicionado um quarto método, `enviarBoasVindas`, invocado automaticamente pelo `AtletaService.registar()` após a criação do atleta e da sua primeira quota — garantindo que o novo membro recebe confirmação da inscrição sem qualquer ação manual do Staff.]
+  #text(style: "normal")[O _prompt_ inicial gerou um serviço que usava `SimpleMailMessage` para todos os casos. O Claude Code explicou que `MimeMessage` com `MimeMessageHelper(message, true)` — o parâmetro `true` ativa o modo _multipart_ MIME — é necessário para enviar anexos. `ByteArrayDataSource` converte o `byte[]` do PDF num `DataSource` que o `addAttachment` aceita. Os métodos `enviarCobranca` e `enviarConvocatoria` mantiveram o `SimpleMailMessage` por serem texto simples — usar a API mais complexa onde não é necessário seria complexidade injustificada. Foi também discutida a alternativa de notificações por SMS, descartada pelos custos recorrentes de API. Numa iteração posterior foi adicionado um quarto método, `enviarBoasVindas`, invocado automaticamente pelo `AtletaService.registar()` após a criação do atleta e da sua primeira quota — garantindo que o novo membro recebe confirmação da inscrição sem qualquer ação manual do Staff.]
 ]
 
 Os dois tipos de mensagem coexistem no mesmo `EmailService`, cada um com a API adequada:
@@ -3856,7 +3827,7 @@ A autenticação no Gmail exigiu a criação de uma _App Password_ — o Google 
 
 ==== Geração de PDF com iText 5
 
-O `PdfService` gera três tipos de documentos: recibo de pagamento, relatório financeiro mensal e relatório de _performance_ e assiduidade. A primeira versão gerada tinha apenas a tabela de dados — funcional, mas sem utilidade imediata para o Diretor, que precisaria de contar linhas para perceber o estado financeiro do clube.
+O `PdfService` gera três tipos de documentos: recibo de pagamento, relatório financeiro mensal e relatório de _performance_ e assiduidade. A primeira versão gerada tinha apenas a tabela de dados — funcional, mas sem utilidade imediata para o Diretor, que precisaria de contar linhas para perceber o estado financeiro do clube. Em iterações posteriores, o relatório de _performance_ foi enriquecido com indicadores visuais de vitórias e derrotas, detalhe de sets por jogo e ordenação automática dos dados, detalhados na secção de Resultado Final.
 
 #prompt-box[
   Os relatórios PDF têm apenas a tabela de dados. Quero adicionar um bloco de sumário executivo no topo com 3 KPIs visualmente destacados — total de atletas, receita recebida e valor por receber. Como faço isto em iText 5? Se houver pendentes, quero um aviso automático.
@@ -3886,7 +3857,7 @@ if (pendentes > 0) {
 }
 ```
 
-O relatório de _performance_ segue o mesmo padrão, com a célula "Atletas em Risco" a calcular quantos atletas têm assiduidade abaixo de 50% para emitir o alerta correspondente.
+O relatório de _performance_ segue o mesmo padrão no sumário executivo, com a célula "Atletas em Risco" a calcular quantos atletas têm assiduidade abaixo de 50% para emitir o alerta correspondente. Para além do sumário, o documento inclui três secções: sumário de resultados por escalão com indicadores ▲/▼ e coluna de pontos, detalhe dos jogos com resultado e _sets_ linha a linha, e tabela de assiduidade individual ordenada e com código de cores por nível de compromisso.
 
 === Resultados de Jogos e Normalização da Base de Dados
 
@@ -4166,7 +4137,7 @@ Após a conclusão do desenvolvimento, procedeu-se a um levantamento formal do e
     [RF01], [Gestão de Contas de Utilizadores], [✅ Completo], [Inclui integração com Supabase Admin API para criação de utilizadores em `auth.users`.],
     [RF02], [Autenticação e Controlo de Acesso (RBAC)], [✅ Completo], [RBAC implementado com 3 perfis; o Diretor tem permissões extra em escalões e atletas (permissivo, não restritivo). Assinatura JWT verificada criptograficamente via JWKS do Supabase (ES256/ECDSA P-256) com JJWT 0.12.6.],
     [RF03], [Registo de Novos Atletas], [✅ Completo], [Inclui criação automática da quota do mês atual após registo.],
-    [RF04], [Consulta e Edição de Dados de Atletas], [⚠️ Parcial], [Pesquisa por Nome/NIF não implementada. Listagem completa é viável para um clube de pequena dimensão.],
+    [RF04], [Consulta e Edição de Dados de Atletas], [✅ Completo], [Pesquisa por Nome/NIF implementada como filtro _client-side_ no _frontend_; sem endpoint de pesquisa dedicado no _backend_.],
     [RF05], [Desativação de Atletas (_Soft Delete_)], [✅ Completo], [`DELETE /api/atletas/{id}` faz _soft delete_ (diverge do `PATCH` do spec; comportamento idêntico).],
     [RF06], [Gestão de Quotas e Notificações], [⚠️ Parcial], [Pagamento em lote não implementado. Estado `atraso` implementado durante revisão da Fase 3. Scheduler mensal e endpoint manual funcionais.],
     [RF07], [Agendamento de Eventos Desportivos], [⚠️ Parcial], [Recorrência implementada no _frontend_ (4 semanas fixas); sem campo de data limite configurável.],
@@ -4189,15 +4160,13 @@ Após a conclusão do desenvolvimento, procedeu-se a um levantamento formal do e
     [*RNF*], [*Descrição*], [*Estado*], [*Notas*],
     [RNF01], [Usabilidade e Responsividade], [✅ Completo], [Tailwind CSS com classes responsivas; _layout_ adaptado a _mobile_.],
     [RNF02], [Privacidade e RGPD], [✅ Completo], [Dados sensíveis restritos por RBAC; _soft delete_ preserva histórico.],
-    [RNF03], [Segurança e Encriptação], [✅ Completo], [_Passwords_ encriptadas pelo Supabase Auth. Assinatura JWT verificada criptograficamente via JWKS (ES256/ECDSA P-256) com JJWT 0.12.6. _Logging_ estruturado com SLF4J/Logback sem exposição de dados pessoais.],
-    [RNF04], [Desempenho < 2s], [✅ Completo], [_Queries_ simples com índices nas FKs; _pool_ de conexões Hikari configurado.],
-    [RNF05], [Disponibilidade 99%], [✅ Completo], [Supabase como infraestrutura gerida com SLA elevado.],
+    [RNF03], [Segurança], [✅ Completo], [_Passwords_ armazenadas em formato de hash pelo Supabase Auth. Assinatura JWT verificada criptograficamente via JWKS (ES256/ECDSA P-256) com JJWT 0.12.6. _Logging_ estruturado com SLF4J/Logback sem exposição de dados pessoais.],
   )
 )
 
 === Limitações Conhecidas
 
-O levantamento final identificou quatro limitações face ao plano de requisitos original. Todas foram avaliadas quanto ao seu impacto operacional real, tendo em conta a dimensão e o contexto do Clube BelaVida.
+O levantamento final identificou três limitações face ao plano de requisitos original. Todas foram avaliadas quanto ao seu impacto operacional real, tendo em conta a dimensão e o contexto do Clube BelaVida.
 
 #figure(
   caption: [Limitações conhecidas e impacto operacional],
@@ -4207,10 +4176,9 @@ O levantamento final identificou quatro limitações face ao plano de requisitos
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if row == 0 { luma(230) } else { white },
     [*Limitação*], [*RF Afetado*], [*Avaliação de Impacto*],
-    [Pesquisa de atletas por Nome/NIF não implementada], [RF04.1], [Baixo — clube pequeno; a listagem completa é viável e cobre o caso de uso na totalidade.],
-    [Pagamento de quotas apenas individual (sem lote)], [RF06.3], [Médio — implica mais interações para o Staff em meses com muitos atrasos. Refatoração do _frontend_ seria necessária para suportar seleção múltipla.],
+[Pagamento de quotas apenas individual (sem lote)], [RF06.2], [Médio — implica mais interações para o Staff em meses com muitos atrasos. Refatoração do _frontend_ seria necessária para suportar seleção múltipla.],
     [Recorrência de treinos fixa em 4 semanas (sem data limite)], [RF07.4], [Baixo — 4 semanas cobre a esmagadora maioria dos ciclos de treino semanais de um clube amador.],
-    [Evento não bloqueado para edição após registo de presenças], [RF08.6], [Baixo — num clube com um treinador, a probabilidade de edição acidental após submissão de presenças é reduzida.],
+    [Evento não bloqueado para edição após registo de presenças], [RF08.3], [Baixo — num clube com um treinador, a probabilidade de edição acidental após submissão de presenças é reduzida.],
   )
 )
 
@@ -4243,7 +4211,7 @@ Ao longo do desenvolvimento, foram identificadas e documentadas cinco alteraçõ
 
 A interface implementada divergiu em vários pontos do protótipo Figma produzido na Fase 2. As alterações resultaram de decisões tomadas durante a implementação, motivadas por requisitos de usabilidade descobertos em contexto real de utilização e pelo acréscimo do módulo de Escalões, que não estava previsto no protótipo inicial.
 
-As subsecções seguintes apresentam os ecrãs finais das quatro áreas funcionais principais, acompanhados de uma nota que assinala a diferença mais relevante face ao _mockup_ original.
+As subsecções seguintes apresentam os ecrãs finais das cinco áreas funcionais principais, acompanhados de uma nota que assinala a diferença mais relevante face ao _mockup_ original.
 
 === Dashboard e Autenticação
 
@@ -4266,7 +4234,7 @@ O módulo de Escalões não existia no protótipo Figma. Na interface final, o e
 
 #figure(
   image("images/atletas_final.png", width: 85%),
-  caption: [Lista de atletas filtrada por escalão — resultado final]
+  caption: [Lista de atletas — resultado final]
 )
 
 === Gestão de Eventos e Presenças
@@ -4292,7 +4260,25 @@ O ecrã de quotas sofreu a alteração mais significativa face ao Figma. O prot�
   caption: [Gestão de quotas — resultado final]
 )
 
+=== Relatórios da Direção
 
+O módulo de relatórios não estava previsto no protótipo Figma inicial, tendo emergido como necessidade durante a implementação do _dashboard_ do Diretor. Foram implementados dois relatórios em formato PDF, gerados pelo `PdfService` com recurso à biblioteca iText 5 e descarregáveis a partir do _dashboard_ da Direção.
+
+O *Relatório Financeiro Mensal*, acessível via `GET /api/quotas/relatorio/mensal/{periodo}`, apresenta o estado das mensalidades de um determinado mês. O documento abre com um bloco de sumário executivo com três indicadores destacados: total de atletas, receita já recebida (quotas pagas) e valor ainda por receber (quotas pendentes ou em atraso). Sempre que existam quotas por regularizar, é inserido automaticamente um aviso com o número de atletas em incumprimento. O corpo do relatório é uma tabela com uma linha por atleta, indicando o período e o estado da respetiva quota, com codificação visual por cor — verde para quotas pagas e amarelo para quotas pendentes.
+
+O *Relatório de Performance e Assiduidade*, acessível via `GET /api/quotas/relatorio/performance`, foca-se no compromisso desportivo da equipa. O sumário executivo apresenta três indicadores: percentagem média de assiduidade da equipa completa, número de atletas com assiduidade abaixo de 50% (assinalados como "em risco") e total de convocatórias registadas. Se existirem atletas em risco, o relatório emite um aviso automático a recomendar uma conversa com esses atletas.
+
+O documento organiza-se em três secções sequenciais. A primeira, *Resultados por Escalão*, é uma tabela de sumário com cinco colunas — Escalão, Jogos, ▲ Vitórias, ▼ Derrotas e Pontos (sets totais ganhos pela BelaVida) — ordenada por vitórias decrescente, com a célula de vitórias a fundo verde e a de derrotas a fundo vermelho. A segunda secção, *Detalhe dos Jogos*, apresenta cada jogo disputado com a data, o adversário, o resultado em sets (ex.: ▲ 3-1 a verde ou ▼ 1-3 a vermelho) e o detalhe ponto a ponto de cada set (ex.: S1: 25-18 | S2: 25-22 | S3: 18-25 | S4: 25-20), ordenados por data crescente. A terceira secção, *Assiduidade Individual*, lista os atletas ordenados do maior para o menor índice de assiduidade, com um indicador visual por nível — ▲ a verde para assiduidade igual ou superior a 75 %, ► a amarelo entre 50 % e 74 %, e ▼ a vermelho abaixo de 50 %.
+
+#figure(
+  image("images/relatorio_quotas.png", width: 85%),
+  caption: [Relatório Financeiro — resultado final]
+)
+
+#figure(
+  image("images/relatorio_atletas.png", width: 85%),
+  caption: [Relatório de Performance e Assiduidade — resultado final]
+)
 
 
 = Verificação, Validação e Avaliação da Qualidade do Software Produzido
@@ -4512,7 +4498,7 @@ A métrica principal acompanhada é a cobertura de *instruções*, que mede a
 percentagem de linhas de código efetivamente executadas pelos testes. A
 cobertura de *branches* é igualmente relevante porque verifica se os testes
 cobrem ambos os ramos de cada condição `if/else` — garantindo que os _paths_
-de erro (ex: atleta inexistente, NIF duplicado) são efectivamente testados e
+de erro (ex: atleta inexistente, NIF duplicado) são efetivamente testados e
 não apenas o caminho feliz.
 
 #prompt-box[
@@ -4537,7 +4523,7 @@ não apenas o caminho feliz.
   - *Exclusões do JaCoCo:* A questão sobre "excluir classes sem lógica testável"
     foi adicionada após perceber que os primeiros relatórios de cobertura
     incluíam entidades JPA e repositórios Spring Data, inflacionando os números
-    e mascarando as lacunas reais. O modelo identificou correctamente as três
+    e mascarando as lacunas reais. O modelo identificou corretamente as três
     categorias a excluir e justificou cada exclusão.]
 ]
 
@@ -4716,7 +4702,7 @@ O `QuotaServiceTest` verifica que ao marcar uma quota como paga o `emailService.
 @DisplayName("marcarPaga — altera estado para paga e envia email com recibo")
 void marcarPaga_quotaPendente_marcaEEnviaEmail() {
     Quota quota = quotaComEstado(EstadoQuota.pendente);
-    quota.setAtleta(atletaFixture); quota.setPeriodo("2026-04"); quota.setValor(20.0);
+    quota.setAtleta(atletaFixture); quota.setPeriodo("2026-04"); quota.setValor(50.0);
     when(quotaRepository.findById(quotaId)).thenReturn(Optional.of(quota));
     when(quotaRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
@@ -4726,7 +4712,7 @@ void marcarPaga_quotaPendente_marcaEEnviaEmail() {
     assertThat(resultado.getDataPagamento()).isEqualTo(LocalDate.now());
     verify(emailService).enviarRecibo(
         eq("ana@belavida.pt"), eq("Ana Silva"), eq("123456789"),
-        eq("2026-04"), eq(20.0), anyString() // data gerada dinamicamente
+        eq("2026-04"), eq(50.0), anyString() // data gerada dinamicamente
     );
 }
 
@@ -5180,7 +5166,7 @@ acessibilidade do Playwright (`getByRole`, `getByPlaceholder`, `getByText`,
     align: (center, left, center, center, center),
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if row == 0 { luma(230) } else if calc.odd(row) { luma(248) } else { white },
-    [*RF*], [*Descrição*], [*T. Unit.*], [*T. Int.*], [*Estado*],
+    [*RF*], [*Descrição*], [*T. Unit.*], [*T. Int.*], [*Coberto*],
     [RF01], [Gestão de contas de utilizadores], [4], [7], [✅],
     [RF02], [Autenticação e RBAC], [—], [40+], [✅],
     [RF03], [Registo de novos atletas], [5], [2], [✅],
@@ -5209,7 +5195,7 @@ acessibilidade do Playwright (`getByRole`, `getByPlaceholder`, `getByText`,
     [RF02.3], [Bloquear pedidos sem _auth_ com 401], [8 testes `*_semAuth_401` — um por _controller_],
     [RF03.5], [Rejeitar NIF ou CC duplicados], [`AST::registar_nifDuplicado_lancaExcecao`\ `AST::registar_ccDuplicado_lancaExcecao`],
     [RF03.7], [Criar quota do mês após registo], [`AST::registar_dadosValidos_criaAtletaE Quota`\ (via ArgumentCaptor)],
-    [RF06.7], [_Scheduler_: marcar quotas em atraso], [`QST::marcarAtrasosAnteriores_atualiza Estado`\ `QST::marcarAtrasosAnteriores_semQuotas_ naoGuarda`],
+    [RF06.2], [_Scheduler_: marcar quotas em atraso], [`QST::marcarAtrasosAnteriores_atualiza Estado`\ `QST::marcarAtrasosAnteriores_semQuotas_ naoGuarda`],
     [RF08.1], [Bloquear presenças em eventos futuros], [`PCT::registarEmLote_eventoFuturo_400`],
     [RF09.3], [Máximo 14 atletas por convocatória], [`CST::registarEmLote_maisDe14Atletas_lanca Excecao`\ `CCT::registarEmLote_limiteExcedido_400`],
     [RF13.1], [Resultado só para eventos tipo jogo], [`RCT::gravarResultado_naoEJogo_400`],
@@ -5248,7 +5234,7 @@ A avaliação segue a norma ISO/IEC 25010:2023, aplicada ao _backend_ Spring Boo
 
 === Resultados por Característica
 
-*_Functional Suitability_ — Bom.* 13/13 RFs implementados e mapeados na matriz de rastreabilidade. 185/185 testes passam. As validações críticas estão todas implementadas: NIF/CC únicos, escalão obrigatório, limite de 14 convocados, resultado exclusivo para jogos e bloqueio de presenças em eventos futuros. Códigos HTTP semanticamente corretos: 201 na criação, 204 sem conteúdo, 400 para erros de negócio, 401/403 para autenticação/autorização.
+*_Functional Suitability_ — Bom.* 13/13 RFs implementados e mapeados na matriz de rastreabilidade. 185/185 testes JUnit 5 passam. As validações críticas estão todas implementadas: NIF/CC únicos, escalão obrigatório, limite de 14 convocados, resultado exclusivo para jogos e bloqueio de presenças em eventos futuros. Códigos HTTP semanticamente corretos: 201 na criação, 204 sem conteúdo, 400 para erros de negócio, 401/403 para autenticação/autorização.
 
 *_Performance Efficiency_ — Adequado.* Arquitetura _stateless_ (JWT sem sessão no servidor) favorece baixa latência. Contudo, `gerarRelatorioPerformance()` executa `findAll()` nos repositórios de presenças e convocatórias em _loop_ por atleta — padrão N+1 que não escalaria para clubes com histórico longo. A geração de PDF é síncrona no _thread_ HTTP, podendo tornar-se um gargalo. Não foram realizados testes de carga formais.
 
@@ -5272,7 +5258,7 @@ A avaliação segue a norma ISO/IEC 25010:2023, aplicada ao _backend_ Spring Boo
     stroke: (dash: "densely-dotted", thickness: 0.75pt),
     fill: (col, row) => if row == 0 { luma(230) } else if calc.odd(row) { luma(248) } else { white },
     [*Característica*], [*Nível*], [*Evidência Principal*],
-    [_Functional Suitability_], [*Bom*], [13/13 RFs; 185/185 testes passam],
+    [_Functional Suitability_], [*Bom*], [13/13 RFs; 185/185 testes JUnit 5 passam],
     [_Performance Efficiency_], [*Adequado*], [Arquitetura _stateless_; padrão N+1 no relatório de _performance_],
     [_Compatibility_], [*Bom*], [REST/JSON + Supabase JWT; CORS externalizado via `@Value`],
     [_Usability_], [*Fora de âmbito*], [API com nomenclatura consistente; sem OpenAPI],
@@ -5305,6 +5291,14 @@ Para cada perfil foram executados cenários de uso reais, com os _stakeholders_ 
 *Cenário C — Direção:* consulta do _dashboard_ financeiro; _download_ do relatório PDF com sumário executivo; identificação de atletas com assiduidade abaixo de 50%; gestão de contas de funcionários.
 
 Todos os cenários foram executados com sucesso e os _stakeholders_ confirmaram que as funcionalidades resolvem os problemas operacionais identificados na elicitação de requisitos.
+
+Para formalizar esta validação, realizou-se uma reunião de aceitação com os representantes do Clube BelaVida — Oliver Faísca (Direção), a responsável administrativa (Staff Administrativo) e o treinador principal. Os três cenários de aceitação foram demonstrados ao vivo, tendo os _stakeholders_ confirmado que o sistema desenvolvido cumpre os requisitos acordados na fase de elicitação e resolve os problemas operacionais que motivaram o projeto. A aceitação formal ficou registada na ata seguinte.
+
+#figure(
+  include "ataReuniao/reuniaoy.typ",
+  caption: [Ata de Reunião: Revisão e Validação da aplicação desenvolvida.]
+)
+
 
 === Principais Riscos Identificados para Produção
 
@@ -5466,7 +5460,7 @@ O presente trabalho concretizou o desenvolvimento de um sistema de informação 
 
 A integração de LLMs ao longo de todo o ciclo de vida do projeto foi, sem dúvida, o aspeto mais distintivo — e mais determinante — desta experiência de desenvolvimento. Para uma equipa de estudantes a trabalhar com um conjunto de tecnologias em grande parte desconhecidas — Spring Boot 3.5, JPA, JWT com verificação ECDSA, Testcontainers, Playwright, iTextPDF, Docker multi-stage — o maior ganho foi precisamente a geração de código: a capacidade de obter uma implementação funcional e estruturalmente correta numa tecnologia nova, sem ter de dominar primeiro toda a sua documentação. Sem esse apoio, uma parte significativa do tempo do projeto teria sido consumida em tarefas de _scaffolding_ e depuração de APIs desconhecidas, em detrimento da reflexão sobre requisitos, arquitetura e qualidade.
 
-Esta realidade define uma divisão de responsabilidades clara entre a equipa e o modelo: à equipa coube o raciocínio conceptual — perceber o que o sistema deve fazer, validar se o que foi gerado está correto, identificar os casos em que a solução proposta não respeita as regras de negócio ou a arquitetura definida; ao LLM coube a tradução dessas intenções em código concreto para frameworks específicas. O resultado foi um sistema com uma pilha tecnológica mais ambiciosa do que seria viável de outra forma, mas onde a responsabilidade pela correção funcional permaneceu sempre do lado humano.
+Esta realidade define uma divisão de responsabilidades clara entre a equipa e o modelo: à equipa coube o raciocínio conceptual — perceber o que o sistema deve fazer, validar se o que foi gerado está correto, identificar os casos em que a solução proposta não respeita as regras de negócio ou a arquitetura definida; ao LLM coube a tradução dessas intenções em código concreto para _frameworks_ específicas. O resultado foi um sistema com uma pilha tecnológica mais ambiciosa do que seria viável de outra forma, mas onde a responsabilidade pela correção funcional permaneceu sempre do lado humano.
 
 Esta forma de trabalhar torna a supervisão crítica mais exigente, não menos. O modelo gerou código que compilava mas violava restrições de negócio (estados por _string_ literal em vez de enumeração, valores monetários _hardcoded_ em vez de constantes, exceções engolidas silenciosamente em vez de tratadas explicitamente), soluções genéricas que ignoravam o contexto do domínio, e contagens erradas que tornavam os totais do relatório incorretos. Identificar e corrigir estas divergências — que não produzem erros de compilação mas produzem comportamento errado em produção — exigiu uma leitura crítica sistemática de todo o código gerado. O LLM não substituiu o julgamento de engenharia; tornou-o mais necessário, porque a velocidade de geração supera a velocidade de verificação.
 
@@ -5476,23 +5470,35 @@ A principal aprendizagem deste projeto é que a utilidade de um LLM num contexto
 
 Um aspeto transversal ao projeto que merece reflexão própria é a evolução das ferramentas utilizadas para interagir com os modelos de linguagem. Esta evolução não foi planeada — resultou de problemas concretos encontrados ao longo do desenvolvimento.
 
-O ponto de partida foi a utilização dos modelos através de interfaces _web_. Esta abordagem é acessível e sem fricção, mas revelou rapidamente os seus limites: cada conversa começa do zero, o modelo não tem acesso ao código real do projeto, e a partilha de contexto exige copiar e colar manualmente os ficheiros relevantes. À medida que o projeto cresceu em complexidade, esta troca de contexto manual tornou-se o principal obstáculo — era frequente o modelo produzir código que conflituava com decisões já tomadas noutros ficheiros, simplesmente porque não tinha acesso a eles.
+O ponto de partida foi a utilização dos modelos através de interfaces _web_. Esta abordagem é acessível e sem fricção, mas revelou rapidamente os seus limites: cada conversa começa do zero, o modelo não tem acesso ao código real do projeto, e a partilha de contexto exige copiar e colar manualmente os ficheiros relevantes. À medida que o projeto cresceu em complexidade, esta troca de contexto manual tornou-se o principal obstáculo — era frequente o modelo produzir código que conflituava com decisões já tomadas noutros ficheiros, simplesmente porque não tinha acesso aos mesmos.
 
 A transição para *agentes* — tanto em _CLI_ como integrados nas IDEs — resolveu este problema de raiz. Ao ter acesso direto à estrutura de pastas do projeto, o agente consegue navegar autonomamente pelo código, localizar as classes relevantes e produzir sugestões coerentes com o estado real da _codebase_ sem que o programador precise de antecipar e fornecer esse contexto manualmente. O efeito prático é que um único _prompt_ de alto nível ("implementa a funcionalidade X") desencadeia uma cadeia de operações integrada: ler os ficheiros afetados, escrever o código e gerar os testes correspondentes. Na abordagem baseada no _browser_, cada um destes passos seria uma interação separada com contexto reconstruído manualmente.
 
 Esta mudança veio, contudo, acompanhada de um desafio persistente que se manifestou em duas formas distintas. A primeira foi a *gestão da janela de contexto*: conversas longas com muitos ficheiros carregados esgotam rapidamente a capacidade do modelo de manter coerência com o que foi discutido anteriormente. Quando isso acontece, as respostas degradam-se e a sessão tem de ser reiniciada — perdendo o fio condutor das decisões tomadas. Aprender a gerir este limite — saber quando compactar o contexto, quando iniciar uma nova sessão e como preservar as decisões relevantes entre sessões — foi uma competência que a equipa desenvolveu ao longo do projeto por necessidade.
 
-A segunda forma foi ainda mais disruptiva: os *limites de utilização* impostos pelas próprias ferramentas. Cada plataforma define os seus próprios tetos — por hora, por dia ou por semana — e estes limites variam entre ferramentas, entre planos e, o que se revelou particularmente frustrante, ao longo do tempo: regras que funcionavam de uma forma numa semana podiam ser mais restritivas na seguinte, sem aviso prévio. O resultado prático era ficar sem acesso ao modelo a meio de uma sessão de trabalho e ter de aguardar horas antes de poder continuar — precisamente quando a janela de contexto acumulada tinha mais valor. Esta imprevisibilidade obrigou a ajustar a forma de trabalhar: planear as sessões de forma a concentrar o trabalho mais exigente no início, antes de os limites serem atingidos, e distribuir as tarefas entre ferramentas com políticas de acesso diferentes.
+A segunda forma foi ainda mais disruptiva: os *limites de utilização* impostos pelas próprias ferramentas. Cada plataforma define os seus próprios tetos — por hora, por dia ou por semana — e estes limites variam entre ferramentas, entre planos e, o que se revelou particularmente frustrante, ao longo do tempo: regras que funcionavam de uma forma numa semana podiam ser mais restritivas na seguinte, sem aviso prévio. O resultado prático era ficar sem acesso ao modelo a meio de uma sessão de trabalho e ter de aguardar várias horas antes de poder continuar — precisamente quando a janela de contexto acumulada tinha mais valor. Esta imprevisibilidade obrigou a ajustar a forma de trabalhar: planear as sessões de forma a concentrar o trabalho mais exigente no início, antes de os limites serem atingidos, e distribuir as tarefas entre ferramentas com políticas de acesso diferentes.
 
 Outra observação que emergiu da experiência comparativa é que o comportamento de um agente não depende apenas da qualidade do modelo subjacente — depende também da forma como a ferramenta o envolve. O mesmo modelo pode produzir resultados muito diferentes consoante a aplicação: algumas ferramentas navegam o código de forma precisa e mantêm a coerência ao longo de sessões longas; outras, mesmo com modelos competitivos, revelam-se menos eficazes na prática do dia-a-dia de desenvolvimento. Esta foi uma descoberta inesperada — a qualidade da ferramenta e a qualidade do modelo são variáveis independentes, e as melhores experiências de trabalho resultaram da combinação de ambas.
 
 == Apreciação Crítica
 
-Entre os principais pontos fortes do trabalho destaca-se a coerência arquitetural da solução: a separação clara entre frontend (React + TypeScript) e backend (Spring Boot), aliada a uma base de dados relacional gerida pelo Supabase, resultou num sistema modular e de fácil manutenção. A autenticação delegada ao Supabase, com propagação de identidade via JWT, eliminou a necessidade de gerir credenciais localmente, reduzindo a superfície de ataque. A implementação de RBAC com três perfis distintos (Direção, Staff Administrativo e Treinador) refletiu fielmente os requisitos funcionais e garantiu um controlo de acesso granular e adequado ao contexto desportivo.
+Entre os principais pontos fortes do trabalho destaca-se a coerência arquitetural da solução: a separação clara entre _frontend_ (React + TypeScript) e _backend_ (Spring Boot), aliada a uma base de dados relacional gerida pelo Supabase, resultou num sistema modular e de fácil manutenção. A autenticação delegada ao Supabase, com propagação de identidade via JWT, eliminou a necessidade de gerir credenciais localmente, reduzindo a superfície de ataque. A implementação de RBAC com três perfis distintos (Direção, Staff Administrativo e Treinador) refletiu fielmente os requisitos funcionais e garantiu um controlo de acesso granular e adequado ao contexto desportivo.
 
-A cobertura de testes, avaliada com JaCoCo, atingiu 100% de instruções nos serviços centrais do sistema — com `QuotaService` a atingir 99% — e 74% de cobertura de métodos ao nível global. Os testes de integração com base de dados real, em vez de mocks, conferem maior fiabilidade à suíte de testes e evitam divergências entre o comportamento testado e o comportamento em produção. Os testes E2E com Playwright validaram os fluxos críticos de interação do utilizador de forma automatizada.
+A cobertura de testes, avaliada com JaCoCo, atingiu 100% de instruções nos serviços centrais do sistema — com `QuotaService` a atingir 99% — e 74% de cobertura de métodos ao nível global. Os testes de integração com base de dados real, em vez de _mocks_, conferem maior fiabilidade à suíte de testes e evitam divergências entre o comportamento testado e o comportamento em produção. Os testes E2E com Playwright validaram os fluxos críticos de interação do utilizador de forma automatizada.
 
 Como limitações, identifica-se a cobertura reduzida dos serviços `EmailService` e `PdfService`, cujos métodos dependem de infraestrutura externa (servidor SMTP, geração de PDF) e cuja cobertura exigiria infraestrutura adicional de teste (e.g., GreenMail) com retorno prático limitado para o contexto académico. A infraestrutura de alojamento assente no plano gratuito do Supabase implica pausas automáticas por inatividade, o que pode degradar a experiência em contexto de demonstração.
+
+
+== Análise do Cronograma
+
+O cronograma planeado encontra-se detalhado na secção de Engenharia de Requisitos (Figuras 1 e 2). O diagrama seguinte apresenta as datas efetivas de execução de cada fase e sub-tarefa, permitindo identificar os principais desvios face ao plano inicial.
+
+De forma geral, a Fase 1 (Engenharia de Requisitos) decorreu com atrasos residuais de 3 a 4 dias. A Fase 2 (Arquitetura e Design) registou um desvio de aproximadamente uma semana, motivado pela complexidade dos diagramas de sequência e do modelo lógico de dados. A Fase 3 (Implementação) iniciou-se com cerca de uma semana de atraso face ao previsto, tendo a integração _frontend–backend_ e a refatoração do código se prolongado até meados de maio. A Fase 4 (Verificação e Validação) ficou parcialmente sobreposta com a implementação, sendo comprimida para o período final do projeto. Apesar dos desvios intermédios, a entrega foi concluída dentro do prazo estabelecido.
+
+#figure(
+  image("images/gantt_real.png", width: 100%),
+  caption: [Diagrama de Gantt — Execução real de todas as fases do projeto.]
+)
 
 == Trabalho Futuro
 
@@ -5503,16 +5509,6 @@ Com base nas limitações identificadas e na evolução natural de um sistema de
 - *Aplicação móvel:* desenvolver um cliente móvel (e.g., React Native) para facilitar o registo de presenças em treino diretamente pelo treinador a partir do campo, sem necessidade de aceder à interface _web_.
 - *Testes de carga:* avaliar o comportamento do sistema sob carga concorrente, nomeadamente nos endpoints de convocatórias e quotas, e dimensionar a infraestrutura em conformidade.
 
-== Análise do Cronograma
-
-O cronograma planeado encontra-se detalhado na secção de Engenharia de Requisitos (Figuras 1 e 2). O diagrama seguinte apresenta as datas efetivas de execução de cada fase e sub-tarefa, permitindo identificar os principais desvios face ao plano inicial.
-
-De forma geral, a Fase 1 (Engenharia de Requisitos) decorreu com atrasos residuais de 3 a 4 dias. A Fase 2 (Arquitetura e Design) registou um desvio de aproximadamente uma semana, motivado pela complexidade dos diagramas de sequência e do modelo lógico de dados. A Fase 3 (Implementação) iniciou-se com cerca de uma semana de atraso face ao previsto, tendo a integração frontend–backend e a refatoração do código se prolongado até meados de maio. A Fase 4 (Verificação e Validação) ficou parcialmente sobreposta com a implementação, sendo comprimida para o período final do projeto. Apesar dos desvios intermédios, a entrega foi concluída dentro do prazo estabelecido.
-
-#figure(
-  image("images/gantt_real.png", width: 100%),
-  caption: [Diagrama de Gantt — Execução real de todas as fases do projeto.]
-)
 
 #heading(numbering: none)[Referências]
 
@@ -5534,7 +5530,7 @@ Google DeepMind (2024) _Gemini — a family of multimodal large language models_
 
 IEEE/ISO/IEC (2017) _ISO/IEC/IEEE 12207:2017 — Systems and software engineering: software life cycle processes_. Nova Iorque: IEEE. https://www.iso.org/obp/ui/en/#iso:std:iso-iec-ieee:12207:ed-1:v1:en
 
-International Organization for Standardization (2011) _ISO/IEC 25010:2011 — Systems and software engineering: Systems and software Quality Requirements and Evaluation (SQuaRE) — System and software quality models_. Genebra: ISO.
+International Organization for Standardization (2023) _ISO/IEC 25010:2023 — Systems and software engineering: Systems and software Quality Requirements and Evaluation (SQuaRE) — Product quality model_. Genebra: ISO.
 
 Jones, C. e Bonsignour, O. (2011) _The economics of software quality_. Boston: Addison-Wesley.
 
@@ -5648,3 +5644,4 @@ Visser, J. et al. (2016) _Building maintainable software, Java edition_. Sebasto
 
 
 #attachment(caption: "Logo da Universidade do Minho", image("images/uminho.png"))
+

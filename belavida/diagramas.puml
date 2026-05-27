@@ -71,8 +71,6 @@ TRE --> UC09
 TRE --> UC10
 TRE --> UC11
 TRE --> UC12
-UC10 ..> UC09 : <<include>>
-
 @enduml
 
 
@@ -230,7 +228,6 @@ UC08 <.. UC08a : <<extend>>
 UC08 <.. UC08b : <<extend>>
 TRE --> UC09
 TRE --> UC10
-UC10 ..> UC09 : <<include>>
 TRE --> UC11
 TRE --> UC12
 
@@ -267,7 +264,7 @@ component "Spring Boot 3.5\n(API REST)" as BE <<Backend>> #E8E8F4 {
   CTRL --> SVC
   AUTH --> SVC
   SVC --> MAIL_SVC
-  SVC --> PDF_SVC
+  MAIL_SVC --> PDF_SVC
   SCH --> SVC
 }
 
@@ -351,7 +348,7 @@ endif
 :Grava ficha do Atleta;
 
 |Backend (API REST)|
-:Cria Quota do mês atual\n(estado=pendente, valor=20,00 €);
+:Cria Quota do mês atual\n(estado=pendente, valor=50,00 €);
 
 |Base de Dados|
 :Grava Quota inicial;
@@ -480,16 +477,14 @@ else (não)
 endif
 
 |Backend (API REST)|
-:Chama registarPagamento()\nna entidade Quota;
+:Define estado = PAGA\ne data_pagamento = hoje;
 
-fork
-  |Base de Dados|
-  :Atualiza estado → PAGA\ne data_pagamento = hoje;
-fork again
-  |Serviço de E-mail / PDF|
-  :Gera recibo em PDF\n(iText 5) com dados\ndo pagamento;
-  :Envia e-mail ao Atleta\ncom recibo PDF em anexo\n(JavaMail / SMTP);
-end fork
+|Base de Dados|
+:Grava quota\natualizada;
+
+|Serviço de E-mail / PDF|
+:Gera recibo em PDF\n(iText 5) com dados\ndo pagamento;
+:Envia e-mail ao Atleta\ncom recibo PDF em anexo\n(JavaMail / SMTP);
 
 |Backend (API REST)|
 :Devolve HTTP 200\n"Pagamento registado";
@@ -543,20 +538,19 @@ class Utilizador {
   -nome : String
   -email : String
   -perfil : PerfilUtilizador
-  -ativo : boolean
-  -criadoEm : LocalDate
-  +desativar() : void
+  -ativo : Boolean
   +getPerfil() : PerfilUtilizador
+  +getAtivo() : Boolean
 }
 
 class Escalao {
   -id : UUID
   -nome : String
   -descricao : String
-  -ativo : boolean
+  -ativo : Boolean
   -criadoEm : LocalDate
   +getNome() : String
-  +isAtivo() : boolean
+  +getAtivo() : Boolean
 }
 
 class Atleta {
@@ -568,11 +562,9 @@ class Atleta {
   -email : String
   -contactoEmergencia : String
   -dadosMedicos : String
-  -ativo : boolean
+  -ativo : Boolean
   -criadoEm : LocalDate
-  +desativar() : void
-  +atualizar() : void
-  +isAtivo() : boolean
+  +getAtivo() : Boolean
 }
 
 class Quota {
@@ -583,10 +575,9 @@ class Quota {
   -dataPagamento : LocalDate
   -notificadoEm : LocalDate
   -criadoEm : LocalDate
-  +marcarPaga(data: LocalDate) : void
-  +marcarAtraso() : void
-  +registarNotificacao() : void
   +getEstado() : EstadoQuota
+  +getPeriodo() : String
+  +getValor() : Double
 }
 
 class Evento {
@@ -614,10 +605,10 @@ class Presenca {
 
 class Convocatoria {
   -id : UUID
-  -notificado : boolean
+  -notificado : Boolean
   -criadoEm : LocalDate
-  +marcarNotificado() : void
-  +isNotificado() : boolean
+  +getNotificado() : Boolean
+  +setNotificado(n: Boolean) : void
 }
 
 class Resultado {
@@ -677,16 +668,15 @@ participant "SPA\n:ReactApp" as SPA
 participant "API\n:QuotaController" as CTRL
 participant "SVC\n:QuotaService" as SVC
 participant "BD\n:QuotaRepository" as REPO
-participant "PDF\n:PdfService" as PDF
 participant "EMAIL\n:EmailService" as EMAIL
 
 S -> SPA : Clica "Marcar Paga"\n(idQuota)
 activate SPA
 
-SPA -> CTRL : POST /api/quotas/pagar\n{idQuota, dataPagamento}
+SPA -> CTRL : POST /api/quotas/pagar\n{idQuota}
 activate CTRL
 
-CTRL -> SVC : marcarPaga(idQuota, dataPagamento)
+CTRL -> SVC : marcarPaga(idQuota)
 activate SVC
 
 SVC -> REPO : findById(idQuota)
@@ -703,20 +693,19 @@ else quota já paga
   CTRL --> SPA : HTTP 400 "Quota já liquidada"
   SPA --> S : Mensagem de erro
 else quota válida (PENDENTE ou ATRASO)
-  SVC -> SVC : quota.registarPagamento(data, valor)
+  SVC -> SVC : quota.setEstado(paga)\nquota.setDataPagamento(hoje)
   SVC -> REPO : save(quota)
   activate REPO
   REPO --> SVC : quotaAtualizada
   deactivate REPO
 
-  SVC -> PDF : exportarParaPDF(quotaAtualizada)
-  activate PDF
-  PDF --> SVC : recibo: byte[]
-  deactivate PDF
-
-  SVC -> EMAIL : enviarReciboPagamento(atleta.email, recibo)
+  SVC -> EMAIL : enviarRecibo(atleta.email, nome, nif,\nperiodo, valor, dataPagamento)
   activate EMAIL
-  EMAIL --> SVC : (async — SMTP)
+  note right of EMAIL
+    Gera PDF internamente
+    (iText 5) e envia via SMTP
+  end note
+  EMAIL --> SVC : (SMTP enviado)
   deactivate EMAIL
 
   SVC --> CTRL : HTTP 200 "Pagamento registado"
@@ -841,6 +830,7 @@ title Diagrama de Sequência — Registo de Presenças
 actor ":Treinador" as T
 participant "SPA\n:ReactApp" as SPA
 participant "API\n:AtletaController\n+ PresencaController" as CTRL
+participant "SVC\n:AtletaService" as ATLSVC
 participant "SVC\n:PresencaService" as SVC
 participant "BD\n:EventoRepository" as EVREPO
 participant "BD\n:AtletaRepository" as AREPO
@@ -852,28 +842,28 @@ activate SPA
 SPA -> CTRL : GET /api/atletas/por-evento/{eventoId}
 activate CTRL
 
-CTRL -> SVC : listarAtivosPorEvento(eventoId)
-activate SVC
+CTRL -> ATLSVC : listarAtivosPorEvento(eventoId)
+activate ATLSVC
 
-SVC -> EVREPO : findById(eventoId)
+ATLSVC -> EVREPO : findById(eventoId)
 activate EVREPO
-EVREPO --> SVC : evento
+EVREPO --> ATLSVC : evento
 deactivate EVREPO
 
-alt evento futuro
-  SVC --> CTRL : IllegalArgumentException
-  CTRL --> SPA : HTTP 400 "Evento ainda não ocorreu"
+alt evento não existe
+  ATLSVC --> CTRL : IllegalArgumentException
+  CTRL --> SPA : HTTP 400 "Evento não encontrado"
   SPA --> T : Mensagem de erro
-else evento passado
+else evento existe
 end
 
-SVC -> AREPO : findByEscalaoAndAtivo(escalaoId, true)
+ATLSVC -> AREPO : findByAtivoAndEscalao(true, escalao)
 activate AREPO
-AREPO --> SVC : [atletas]
+AREPO --> ATLSVC : [atletas]
 deactivate AREPO
 
-SVC --> CTRL : [atletasDoEscalao]
-deactivate SVC
+ATLSVC --> CTRL : [atletasDoEscalao]
+deactivate ATLSVC
 
 CTRL --> SPA : HTTP 200 [{atleta}]
 deactivate CTRL

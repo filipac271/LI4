@@ -110,7 +110,9 @@ public class PdfService {
         }
     }
 
-    public byte[] gerarRelatorioPerformance(List<Map<String, Object>> atletasPerformance) {
+    public byte[] gerarRelatorioPerformance(List<Map<String, Object>> atletasPerformance,
+                                             List<Map<String, Object>> dadosEscaloes,
+                                             List<Map<String, Object>> dadosJogos) {
         try {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             Document document = abrirDocumento(out);
@@ -118,6 +120,7 @@ public class PdfService {
 
             adicionarCabecalhoRelatorio(document, "Relatório de Performance e Assiduidade", sep);
 
+            // --- Sumário executivo de assiduidade ---
             double mediaAssiduidade = atletasPerformance.stream()
                 .mapToInt(a -> (Integer) a.get("assiduidade")).average().orElse(0);
             long atletasAbaixo50 = atletasPerformance.stream()
@@ -149,6 +152,24 @@ public class PdfService {
                 document.add(aviso);
             }
 
+            // --- Resultados por escalão (sumário) ---
+            if (!dadosEscaloes.isEmpty()) {
+                adicionarSecao(document, "Resultados por Escalão");
+                document.add(tabelaResultadosEscalao(dadosEscaloes));
+                document.add(new Chunk(sep));
+                document.add(Chunk.NEWLINE);
+            }
+
+            // --- Detalhe dos jogos com sets ---
+            if (!dadosJogos.isEmpty()) {
+                adicionarSecao(document, "Detalhe dos Jogos");
+                document.add(tabelaJogosDetalhado(dadosJogos));
+                document.add(new Chunk(sep));
+                document.add(Chunk.NEWLINE);
+            }
+
+            // --- Assiduidade individual ---
+            adicionarSecao(document, "Assiduidade Individual");
             document.add(tabelaPerformance(atletasPerformance));
             adicionarRodape(document, sep);
             document.close();
@@ -278,13 +299,96 @@ public class PdfService {
         PdfPTable tabela = new PdfPTable(3);
         tabela.setWidthPercentage(100);
         tabela.setSpacingAfter(20);
-        adicionarCabecalhoTabela(tabela, "Atleta",          FONTE_CABECALHO_TAB);
-        adicionarCabecalhoTabela(tabela, "Assiduidade (%)", FONTE_CABECALHO_TAB);
-        adicionarCabecalhoTabela(tabela, "Convocações",     FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "Atleta",                   FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "▲▼ Assiduidade (%)", FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "Convocações",              FONTE_CABECALHO_TAB);
         for (Map<String, Object> atleta : dados) {
-            adicionarCelulaTabela(tabela, (String) atleta.get("nome"),       FONTE_TEXTO);
-            adicionarCelulaTabela(tabela, atleta.get("assiduidade") + "%",   FONTE_TEXTO);
+            adicionarCelulaTabela(tabela, (String) atleta.get("nome"), FONTE_TEXTO);
+
+            int ass = (Integer) atleta.get("assiduidade");
+            String seta = ass >= 75 ? "▲ " : (ass >= 50 ? "► " : "▼ ");
+            BaseColor bgAss = ass >= 75
+                ? new BaseColor(220, 255, 220)   // verde — boa assiduidade
+                : (ass >= 50
+                    ? new BaseColor(255, 245, 200) // amarelo — razoável
+                    : new BaseColor(255, 235, 235)); // vermelho — em risco
+            PdfPCell celulaAss = new PdfPCell(new Phrase(seta + ass + "%", FONTE_TEXTO));
+            celulaAss.setPadding(6);
+            celulaAss.setBorderColor(BaseColor.LIGHT_GRAY);
+            celulaAss.setBackgroundColor(bgAss);
+            tabela.addCell(celulaAss);
+
             adicionarCelulaTabela(tabela, atleta.get("convocacoes").toString(), FONTE_TEXTO);
+        }
+        return tabela;
+    }
+
+    private PdfPTable tabelaResultadosEscalao(List<Map<String, Object>> dados) {
+        PdfPTable tabela = new PdfPTable(5);
+        tabela.setWidthPercentage(100);
+        tabela.setSpacingAfter(20);
+        adicionarCabecalhoTabela(tabela, "Escalão",         FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "Jogos",           FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "▲ Vitórias", FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "▼ Derrotas", FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "Pontos",          FONTE_CABECALHO_TAB);
+        for (Map<String, Object> linha : dados) {
+            adicionarCelulaTabela(tabela, (String) linha.get("escalao"),     FONTE_TEXTO);
+            adicionarCelulaTabela(tabela, String.valueOf(linha.get("jogos")), FONTE_TEXTO);
+
+            // vitórias — célula verde com seta ▲
+            long vitorias = (long) linha.get("vitorias");
+            PdfPCell celulaV = new PdfPCell(new Phrase("▲ " + vitorias, FONTE_TEXTO));
+            celulaV.setPadding(6);
+            celulaV.setBorderColor(BaseColor.LIGHT_GRAY);
+            celulaV.setBackgroundColor(vitorias > 0
+                ? new BaseColor(220, 255, 220)
+                : new BaseColor(245, 245, 245));
+            tabela.addCell(celulaV);
+
+            // derrotas — célula vermelha com seta ▼
+            long derrotas = (long) linha.get("derrotas");
+            PdfPCell celulaD = new PdfPCell(new Phrase("▼ " + derrotas, FONTE_TEXTO));
+            celulaD.setPadding(6);
+            celulaD.setBorderColor(BaseColor.LIGHT_GRAY);
+            celulaD.setBackgroundColor(derrotas > 0
+                ? new BaseColor(255, 235, 235)
+                : new BaseColor(245, 245, 245));
+            tabela.addCell(celulaD);
+
+            adicionarCelulaTabela(tabela, String.valueOf(linha.get("pontos")), FONTE_TEXTO);
+        }
+        return tabela;
+    }
+
+    private PdfPTable tabelaJogosDetalhado(List<Map<String, Object>> dados) {
+        PdfPTable tabela = new PdfPTable(5);
+        tabela.setWidthPercentage(100);
+        tabela.setSpacingAfter(20);
+        try { tabela.setWidths(new float[]{15, 20, 20, 12, 33}); } catch (DocumentException ignored) {}
+        adicionarCabecalhoTabela(tabela, "Escalão",    FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "Data",       FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "Adversário", FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "Resultado",  FONTE_CABECALHO_TAB);
+        adicionarCabecalhoTabela(tabela, "Sets",       FONTE_CABECALHO_TAB);
+        for (Map<String, Object> jogo : dados) {
+            adicionarCelulaTabela(tabela, (String) jogo.get("escalao"),   FONTE_TEXTO);
+            adicionarCelulaTabela(tabela, (String) jogo.get("data"),      FONTE_TEXTO);
+            adicionarCelulaTabela(tabela, (String) jogo.get("adversario"), FONTE_TEXTO);
+
+            int bv = (int) jogo.get("setsBelavida");
+            int adv = (int) jogo.get("setsAdversario");
+            boolean vitoria = bv > adv;
+            String seta = vitoria ? "▲ " : "▼ ";
+            PdfPCell celulaRes = new PdfPCell(new Phrase(seta + bv + "-" + adv, FONTE_TEXTO));
+            celulaRes.setPadding(6);
+            celulaRes.setBorderColor(BaseColor.LIGHT_GRAY);
+            celulaRes.setBackgroundColor(vitoria
+                ? new BaseColor(220, 255, 220)
+                : new BaseColor(255, 235, 235));
+            tabela.addCell(celulaRes);
+
+            adicionarCelulaTabela(tabela, (String) jogo.get("detalhe"), FONTE_TEXTO);
         }
         return tabela;
     }
