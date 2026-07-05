@@ -4,6 +4,14 @@ Sistema de gestão interna para um clube desportivo (caso de estudo: Clube Despo
 
 Substitui o registo em papel/Excel usado pela Direção, Staff Administrativo e Treinadores por uma aplicação web com controlo de acessos por perfil (RBAC).
 
+## Autores
+
+- Carolina Martins (a107285)
+- Cátia Eira (a107382)
+- Diogo Ribeiro (a106906)
+- Filipa Gonçalves (a107329)
+- Filipa Santos (a106837)
+
 ## Desenvolvimento assistido por IA
 
 Este projeto foi totalmente desenvolvido com recurso a LLMs (Large Language Models), nomeadamente o **Claude Sonnet** (Anthropic), utilizado através do Claude Code. O uso de assistentes de IA no desenvolvimento era um requisito da unidade curricular, integrado na proposta de trabalho.
