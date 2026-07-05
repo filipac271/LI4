@@ -4,6 +4,8 @@ Sistema de gestão interna para um clube desportivo (caso de estudo: Clube Despo
 
 Substitui o registo em papel/Excel usado pela Direção, Staff Administrativo e Treinadores por uma aplicação web com controlo de acessos por perfil (RBAC).
 
+##  Nota Final: 18 valores
+
 ## Autores
 
 - Carolina Martins (a107285)
